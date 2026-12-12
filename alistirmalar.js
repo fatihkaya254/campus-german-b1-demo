@@ -25,20 +25,25 @@ function makeSet(tasks, mixed) {
   return { order, index: 0, drafts: new Map() };
 }
 
-function openExerciseModule(route) {
-  activeModule = exerciseModules[route];
+function currentSetKey() {
+  return "set:" + activeModule.route + "/" + get("topic-filter").value;
+}
+
+function openExerciseModule(route, scoped) {
+  activeModule = scoped || exerciseModules[route];
   get("exercise-title").textContent = activeModule.title;
-  get("topic-filter").closest(".exercise-tools").hidden = !!activeModule.daily;
+  get("topic-filter").closest(".exercise-tools").hidden = !!(activeModule.daily || activeModule.scoped);
   if (activeModule.daily) {
     openDaily();
     return;
   }
-  const topics = [...new Set(activeModule.tasks.map(task => task.topic))];
+  const topics = activeModule.scoped ? [activeModule.title] : [...new Set(activeModule.tasks.map(task => task.topic))];
   if (!moduleSessions.has(activeModule)) {
-    moduleSessions.set(activeModule, { topic: topics[0], sets: new Map() });
+    const saved = readReview("topic:" + activeModule.route);
+    moduleSessions.set(activeModule, { topic: topics.includes(saved) || (!activeModule.sequential && saved === mixedTopic) ? saved : topics[0], sets: new Map() });
   }
   const filter = get("topic-filter");
-  if (!activeModule.sequential) topics.push(mixedTopic);
+  if (!activeModule.sequential && !activeModule.scoped) topics.push(mixedTopic);
   filter.replaceChildren(...topics.map(topic => new Option(topic, topic)));
   filter.value = moduleSessions.get(activeModule).topic;
   chooseExerciseSet();
@@ -49,8 +54,9 @@ function chooseExerciseSet(restart = false) {
   session.topic = get("topic-filter").value;
   const mixed = session.topic === mixedTopic;
   if (restart || !session.sets.has(session.topic)) {
-    const tasks = mixed ? activeModule.tasks : activeModule.tasks.filter(task => task.topic === session.topic);
-    session.sets.set(session.topic, makeSet(tasks, mixed));
+    const tasks = mixed || activeModule.scoped ? activeModule.tasks : activeModule.tasks.filter(task => task.topic === session.topic);
+    const restored = !restart && unpackSet(readReview(currentSetKey()), tasks);
+    session.sets.set(session.topic, restored || makeSet(tasks, mixed));
   }
   activeSet = session.sets.get(session.topic);
   renderExercise();
@@ -114,7 +120,7 @@ function renderExercise() {
     renderSetResult();
     return;
   }
-  get("task-prompt").lang = "de";
+  get("task-prompt").lang = task.promptLang || "de";
   get("task-prompt").textContent = task.prompt;
   get("task-detail").textContent = task.direction || task.detail || "";
   if (task.direction) get("task-detail").lang = "de";
@@ -235,9 +241,18 @@ function renderClosedTask(task, state) {
     state.checked = true;
     state.marks = task.fields.map((part, i) => {
       if (!state.values[i].trim()) return "empty";
-      const normalize = task.clip ? listeningAnswer : exerciseAnswer;
+      const normalize = task.lexId ? learnSpelling : task.clip ? listeningAnswer : exerciseAnswer;
       const correct = part.answers.some(answer => normalize(answer) === normalize(state.values[i]));
-      if (state.marks[i] !== "correct") recordReview(part.reviewId, correct, state.helped?.has(i));
+      if (state.marks[i] !== "correct") {
+        state.attempt ??= activeModule.daily ? "daily-" + studyDay() + "-" + part.reviewId : newAttempt();
+        const helped = state.helped?.has(i);
+        if (task.lexId) logWord(task.lexId, state.attempt, true, correct, helped, state.values[i]);
+        else {
+          recordReview(part.reviewId, correct, helped);
+          const target = activeModule.daily && reviewTargets.get(part.reviewId);
+          trackPart(target ? target.task : task, target ? target.i : i, correct, helped, state.attempt, state.values[i]);
+        }
+      }
       return correct ? "correct" : "wrong";
     });
     if (activeModule.daily && state.marks.every(mark => mark === "correct")) finishDailyCard(task.fields[0].reviewId);
@@ -255,7 +270,7 @@ function renderClosedTask(task, state) {
   const retry = exerciseButton("Yeniden çöz", () => {
     activeSet.drafts.delete(task);
     renderExercise();
-    get("task-response").querySelector("input, textarea").focus();
+    get("task-response").querySelector("input, textarea, select").focus();
   });
   const reveal = exerciseButton("Cevapları göster", () => {
     state.reveal = !state.reveal;
@@ -264,7 +279,10 @@ function renderClosedTask(task, state) {
       task.fields.forEach((part, i) => {
         if (state.marks[i] === "correct") return;
         state.helped.add(i);
-        exposeReviewAnswer(part.reviewId);
+        if (task.lexId) {
+          state.attempt ??= "daily-" + studyDay() + "-" + part.reviewId;
+          logWord(task.lexId, state.attempt, true, false, true);
+        } else exposeReviewAnswer(part.reviewId);
       });
     }
     updateFeedback();
@@ -317,6 +335,7 @@ function renderOpenTask(task, state) {
     review.append(details);
     get("task-actions").append(compare);
     if (task.spoken) get("task-actions").append(exerciseButton("İki tur çalış", () => {
+      state.attempt = newAttempt();
       state.round = "first";
       renderExercise();
       get("task-prompt").focus();
@@ -336,6 +355,7 @@ function renderOpenTask(task, state) {
   checklist.append(legend);
   const finish = exerciseButton("Değerlendirmeyi bitir", () => {
     state.assessed = true;
+    trackSelf(task, state);
     updateProgress();
     get("task-next").focus();
   }, true);
@@ -361,8 +381,11 @@ function renderOpenTask(task, state) {
     checklist.append(label);
   });
   review.append(heading, model, checklist);
+  addTeacherRubric(task, state, review);
   updateProgress();
   get("task-actions").append(finish, exerciseButton(task.spoken ? "Yeniden sesli yanıt ver" : "Yanıtımı düzenle", () => {
+    state.attempt = newAttempt();
+    state.rubric = {};
     state.reviewed = false;
     state.assessed = false;
     state.ticks.clear();
@@ -380,3 +403,7 @@ function refreshDailyDate() {
 }
 document.addEventListener("visibilitychange", refreshDailyDate);
 window.addEventListener("focus", refreshDailyDate);
+
+for (const event of ["click", "input", "change", "keyup"]) {
+  document.getElementById("exercises").addEventListener(event, () => persistExercise());
+}

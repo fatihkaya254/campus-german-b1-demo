@@ -1,0 +1,40 @@
+"use strict";
+
+// Bump the release name whenever the application files change.
+const prefix = "campus-b1-" + new URL(self.registration.scope).pathname + "-";
+const cacheName = prefix + "dashboard-20261212-1";
+const assets = ["index.html","moduller.css","verben.js","alistirma-verileri.js","tekrar.js","atolyeler.js",
+  "alistirmalar.js","kelime-destesi.js","kelime-ogren.js","konu-kaynaklari.js","mufredat.js","ilerleme.js",
+  "panel.js","yedek.js","moduller.js","sesler/arkadas.mp3","sesler/istasyon.mp3","sesler/randevu.mp3"];
+const urls = new Set(assets.map(name=>new URL(name,self.registration.scope).href));
+self.addEventListener("install",event=>{
+  event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll([...urls].map(url=>new Request(url,{cache:"reload"})))));
+});
+self.addEventListener("activate",event=>{
+  event.waitUntil((async()=>{
+    for(const name of await caches.keys()) if(name.startsWith(prefix)&&name!==cacheName) await caches.delete(name);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener("fetch",event=>{
+  const req=event.request;
+  if(req.method!=="GET")return;
+  const url=new URL(req.url);
+  if(url.origin!==self.location.origin)return;
+  url.search="";url.hash="";
+  if(url.href===self.registration.scope)url.pathname+="index.html";
+  if(!urls.has(url.href))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(cacheName), response=await cache.match(url.href);
+    if(!response)return fetch(req);
+    const range=req.headers.get("Range");
+    if(!range)return response;
+    const match=/^bytes=(\d*)-(\d*)$/.exec(range);
+    if(!match||(!match[1]&&!match[2]))return response;
+    const bytes=await response.arrayBuffer();
+    const start=match[1]?Number(match[1]):Math.max(0,bytes.byteLength-Number(match[2]));
+    const end=match[1]&&match[2]?Math.min(Number(match[2]),bytes.byteLength-1):bytes.byteLength-1;
+    if(start>end||start>=bytes.byteLength)return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+bytes.byteLength}});
+    return new Response(bytes.slice(start,end+1),{status:206,headers:{"Content-Type":response.headers.get("Content-Type"),"Accept-Ranges":"bytes","Content-Range":"bytes "+start+"-"+end+"/"+bytes.byteLength,"Content-Length":String(end-start+1)}});
+  })());
+});

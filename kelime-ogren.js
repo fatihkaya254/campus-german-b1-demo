@@ -12,21 +12,25 @@ function shuffledWords(items) {
   return copy;
 }
 
-function openWordLearning() {
+let filteredLearning = false;
+function openWordLearning(filtered = false) {
+  filteredLearning = filtered;
   const selector = get("word-chapter");
   if (!selector.options.length) {
     wordChapters.forEach((chapter, i) => selector.add(new Option("Kapitel " + (i + 1) + " · " + chapter.title, i)));
     selector.addEventListener("change", () => {
       saveReview("learn.chapter", Number(selector.value));
+      history.replaceState(null, "", "#kelime-ogren?c=" + (Number(selector.value) + 1));
       openWordLearning();
     });
   }
+  selector.closest(".exercise-tools").hidden = filtered;
   const last = readReview("learn.chapter");
   learnChapter = Number.isInteger(last) && wordChapters[last] ? last : 0;
   selector.value = String(learnChapter);
-  learnWords = wordChapters[learnChapter].words;
+  learnWords = filtered ? courseWords : wordChapters[learnChapter].words;
   learnById = new Map(learnWords.map(word => [word.id, word]));
-  learnState = readReview("learn.v1." + learnChapter) || { mastered: [], round: null };
+  learnState = readReview(filtered ? "learn.filtered" : "learn.v1." + learnChapter) || { mastered: [], round: null };
   learnState.mastered = learnState.mastered.filter(id => learnById.has(id));
   if (learnState.round?.ids.some(id => !learnById.has(id))) learnState.round = null;
   get("storage-note").hidden = storageAvailable;
@@ -34,19 +38,22 @@ function openWordLearning() {
 }
 
 function saveLearning() {
-  saveReview("learn.v1." + learnChapter, learnState);
+  const key = filteredLearning ? "learn.filtered" : "learn.v1." + learnChapter;
+  saveReview(key, learnState);
+  const href = filteredLearning ? "#kelime-turu" : "#kelime-ogren?c=" + (learnChapter + 1);
+  rememberWork(key, filteredLearning ? "Seçili kelimeler" : "Kelime öğren · Kapitel " + (learnChapter + 1), href, !!learnState.round?.queue.length);
 }
 
 function beginWordRound(ids) {
   if (!ids) {
-    const fresh = learnWords.filter(word => !learnState.mastered.includes(word.id));
+    const fresh = learnWords.filter(word => { const s = wordProgress(word.id); return s.mark !== "known" && (s.level || 0) < 2; });
     const pool = fresh.length ? fresh : learnWords;
     const active = shuffledWords(pool.filter(word => word.tag === "aktif"));
     const rest = shuffledWords(pool.filter(word => word.tag !== "aktif"));
     ids = active.concat(rest).slice(0, learnBatchSize).map(word => word.id);
   }
   learnState.round = {
-    ids, queue: ids.slice(), recognized: [], completed: [], missed: [],
+    token: newAttempt(), ids, queue: ids.slice(), recognized: filteredLearning ? ids.slice() : [], completed: [], missed: [],
     feedback: null, choices: [], draft: ""
   };
   prepareWordQuestion();
@@ -89,6 +96,8 @@ function checkLearnAnswer(value, skipped = false) {
   const word = learnById.get(round.queue[0]);
   const written = round.recognized.includes(word.id);
   const correct = !skipped && (written ? correctWordForm(word, value) : value === word.tr);
+  round.token ??= newAttempt();
+  logWord(word.id, round.token, written, correct, skipped, value);
   round.feedback = { correct, value, written };
   if (!correct) {
     if (!round.missed.includes(word.id)) round.missed.push(word.id);
@@ -129,11 +138,12 @@ function renderLearning(moveFocus = false) {
   for (const node of [response, feedback, actions]) node.replaceChildren();
   response.className = "";
   const prompt = get("word-prompt"), instruction = get("word-instruction");
-  const chapterScore = learnState.mastered.length + " / " + learnWords.length + " kelime öğrenildi";
+  const learned = learnWords.filter(w => (wordProgress(w.id).level || 0) >= 2).length;
+  const chapterScore = learned + " / " + learnWords.length + " kelime";
   get("word-progress").textContent = chapterScore;
   prompt.lang = "tr";
   if (!round || !round.queue.length) {
-    const remaining = learnWords.length - learnState.mastered.length;
+    const remaining = learnWords.length - learned;
     prompt.textContent = round ? "Tur tamamlandı" : wordChapters[learnChapter].title;
     if (!round) prompt.lang = "de";
     instruction.textContent = round ? round.completed.length + " kelimeyi Almanca yazdın." :
@@ -151,13 +161,14 @@ function renderLearning(moveFocus = false) {
       response.append(list);
     }
     const label = !round ? "İlk turu başlat" : remaining ? "Sonraki kelimeler" : "Üniteyi pekiştir";
-    actions.append(exerciseButton(label, () => beginWordRound(), true));
+    if (filteredLearning) actions.append(exerciseButton("Kelime listesine dön", () => { location.hash = readReview("learn.return") || "kelimelerim"; }, true));
+    else actions.append(exerciseButton(label, () => beginWordRound(), true));
     if (round?.missed.length) actions.append(exerciseButton("Zorlandıklarımı tekrarla (" + round.missed.length + ")", () => beginWordRound(round.missed.slice())));
   } else {
     const word = learnById.get(round.queue[0]);
     const result = round.feedback;
     const written = result ? result.written : round.recognized.includes(word.id);
-    get("word-progress").textContent = "Bu tur " + round.completed.length + " / " + round.ids.length + " · Ünite " + chapterScore;
+    get("word-progress").textContent = "Bu tur " + round.completed.length + " / " + round.ids.length + (filteredLearning ? " · Filtreli çalışma" : " · Ünite " + chapterScore);
     prompt.lang = written ? "tr" : "de";
     prompt.textContent = written ? word.tr : [word.de, word.cue].filter(Boolean).join(" · ");
     const article = /^(der|die|das)\b/u.test(word.de);

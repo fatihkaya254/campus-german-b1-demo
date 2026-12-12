@@ -129,7 +129,10 @@ function render() {
 
 function chooseVerb() {
   currentVerb = verbs[select.selectedIndex];
-  if (!drafts.has(currentVerb.name)) drafts.set(currentVerb.name, newDraft());
+  if (!drafts.has(currentVerb.name)) {
+    const saved = readReview("grid:" + currentVerb.name);
+    drafts.set(currentVerb.name, saved ? { ...saved, helped: new Set(saved.helped) } : newDraft());
+  }
   draft = drafts.get(currentVerb.name);
   get("verb-title").textContent = currentVerb.name;
   for (const button of get("verb-list").querySelectorAll("button")) {
@@ -147,7 +150,10 @@ get("check").addEventListener("click", () => {
     if (!value) return "empty";
     const correct = answers(cell).includes(value);
     if (draft.statuses[index] !== "correct") {
-      recordReview(verbReviewId(currentVerb.name, cell.column, cell.row), correct, draft.helped.has(index));
+      const id = verbReviewId(currentVerb.name, cell.column, cell.row);
+      draft.attempt ??= newAttempt();
+      recordReview(id, correct, draft.helped.has(index));
+      trackPart(courseTasks.get(id), 0, correct, draft.helped.has(index), draft.attempt, draft.values[index]);
     }
     return correct ? "correct" : "wrong";
   });
@@ -168,6 +174,7 @@ get("skip-verbs").addEventListener("click", () => {
 });
 
 get("again").addEventListener("click", () => {
+  saveReview("grid:" + currentVerb.name, null);
   drafts.delete(currentVerb.name);
   chooseVerb();
   cells[0].input.focus();
@@ -187,17 +194,42 @@ get("reveal").addEventListener("click", () => {
 
 function showRoute(moveFocus) {
   get("task-material").querySelector("audio")?.pause();
-  const route = location.hash.slice(1);
-  const learning = route === "kelime-ogren";
-  get("word-learn").hidden = !learning;
-  if (learning) openWordLearning();
+  const [route = "", query = ""] = location.hash.slice(1).split("?");
+  const q = new URLSearchParams(query);
+  const isFiltered = route === "kelime-turu" && !!readReview("learn.filtered")?.round;
+  const learning = route === "kelime-ogren" || isFiltered;
   const practice = route === "fiil-tablosu";
-  const exercise = Object.hasOwn(exerciseModules, route);
-  get("exercises").hidden = !exercise;
-  if (exercise) openExerciseModule(route);
+  const topic = courseTopics.get(q.get("id"));
+  const scoped = route === "konu-calismasi" && topic;
+  const exercise = Object.hasOwn(exerciseModules, route) || !!scoped;
+  const modules = route === "moduller";
+  const panel = !learning && !practice && !exercise && !modules;
+  get("panel").hidden = !panel;
+  get("home").hidden = !modules;
+  get("word-learn").hidden = !learning;
   get("practice").hidden = !practice;
-  get("home").hidden = practice || exercise || learning;
-  const title = document.querySelector(learning ? "#word-learn h1" : practice ? "#practice h1" : exercise ? "#exercise-title" : "#home h1");
+  get("exercises").hidden = !exercise;
+  if (panel) renderPanel(route, q);
+  if (learning) {
+    const chapter = Number(q.get("c"));
+    if (chapter >= 1 && chapter <= 10) saveReview("learn.chapter", chapter - 1);
+    openWordLearning(isFiltered);
+  }
+  if (practice && verbs.some(v => v.name === q.get("verb"))) {
+    select.value = q.get("verb");
+    chooseVerb();
+  }
+  if (scoped) openScopedTopic(topic, q.has("zor"));
+  else if (exercise) openExerciseModule(route);
+  const back = get("exercises").querySelector(".back-link");
+  back.href = scoped ? "#" + pathTo("konu", {id:topic.id}) : "#moduller";
+  back.textContent = scoped ? "← Konuya dön" : "← Modüller";
+  for (const a of get("course-nav").querySelectorAll("a")) {
+    const active = panel ? (route === "konu" ? "konular" : panelPages[route] ? route : "ozet") : scoped ? "konular" : isFiltered ? "kelimelerim" : "moduller";
+    if (a.hash.slice(1) === active) a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current");
+  }
+  const title = document.querySelector(panel ? "#panel-title" : learning ? "#word-learn h1" : practice ? "#practice h1" : exercise ? "#exercise-title" : "#home h1");
   document.title = title.textContent + " · Campus German B1";
   if (moveFocus) {
     title.focus({ preventScroll: true });
@@ -219,8 +251,22 @@ for (const verb of verbs) {
   item.append(button);
   get("verb-list").append(item);
 }
+buildCourseCatalog();
+for (const [route, module] of Object.entries(exerciseModules)) module.route = route;
+migrateLearning();
 buildGrid();
 chooseVerb();
 select.addEventListener("change", chooseVerb);
 window.addEventListener("hashchange", () => showRoute(true));
 showRoute(false);
+
+function saveGrid() {
+  saveReview("grid:" + currentVerb.name, { ...draft, helped: [...draft.helped] });
+  const pending = draft.values.some(v => v.trim()) && draft.statuses.some(s => s !== "correct");
+  rememberWork("grid:" + currentVerb.name, currentVerb.name + " · Fiil tablosu", "#fiil-tablosu?verb=" + currentVerb.name, pending);
+}
+get("grid").addEventListener("input", saveGrid);
+for (const id of ["again","check","reveal"]) get(id).addEventListener("click", saveGrid);
+if (location.protocol === "https:" && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./cevrimdisi.js").catch(() => { /* Online use and file-based offline use remain available. */ });
+}

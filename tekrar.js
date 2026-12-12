@@ -1,6 +1,9 @@
 "use strict";
 
-const reviewStoragePrefix = "campus-b1.tekrar.v1.";
+const legacyPrefix = "campus-b1.tekrar.v1.";
+const storagePointer = "campus-b1.active-store";
+let reviewStoragePrefix = legacyPrefix;
+try { reviewStoragePrefix = localStorage.getItem(storagePointer) || legacyPrefix; } catch { /* Session memory remains available. */ }
 const reviewMemory = new Map();
 const reviewIntervals = [1, 3, 7, 14];
 let storageAvailable = true;
@@ -15,6 +18,7 @@ function readReview(key) {
     try {
       const raw = localStorage.getItem(reviewStoragePrefix + key);
       if (raw !== null) reviewMemory.set(key, JSON.parse(raw));
+      else reviewMemory.delete(key);
     } catch {
       storageAvailable = false;
     }
@@ -92,7 +96,17 @@ function dailyCatalog() {
     cards.push(card);
     if (i < vocabulary.length) cards.push(vocabulary[i]);
   });
-  return cards;
+  const lexical = courseWords.map(word => {
+    const part = field("Almanca karşılığı", word.de, ...(word.accept || []));
+    part.reviewId = "lex/" + word.id;
+    return { prompt: word.tr, promptLang: "tr", detail: word.cue || "İsimleri artikeliyle yaz.", lexId: word.id, fields: [part] };
+  });
+  const combined = [];
+  for (let i = 0; i < Math.max(cards.length, lexical.length); i++) {
+    if (cards[i]) combined.push(cards[i]);
+    if (lexical[i]) combined.push(lexical[i]);
+  }
+  return combined;
 }
 
 function openDaily() {
@@ -104,9 +118,11 @@ function openDaily() {
     if (batch?.day !== day || !Array.isArray(batch.ids)) {
       const due = [], fresh = [];
       for (const id of byId.keys()) {
-        const record = readReview(id);
-        if (!Number.isInteger(record?.due)) fresh.push(id);
-        else if (record.due <= day) due.push({ id, due: record.due });
+        const record = id.startsWith("lex/") ? wordProgress(id.slice(4)) : readReview(id);
+        const date = id.startsWith("lex/") ? effectiveWordDue(record) : record?.due;
+        if (!Number.isInteger(date)) {
+          if (record?.mark !== "known") fresh.push(id);
+        } else if (date <= day) due.push({ id, due: date });
       }
       due.sort((a, b) => a.due - b.due);
       batch = { day, ids: [...due.map(item => item.id), ...fresh].slice(0, 10), completed: [] };
@@ -120,6 +136,14 @@ function openDaily() {
     }
     const first = order.findIndex(task => !set.drafts.has(task));
     set.index = first < 0 ? order.length : first;
+    const saved = readReview("daily-draft");
+    if (saved?.day === day) {
+      for (const [id, state] of saved.states) {
+        const task = byId.get(id);
+        if (order.includes(task)) set.drafts.set(task, { ...state, ticks:new Set(state.ticks), helped:new Set(state.helped) });
+      }
+      set.index = Math.min(saved.index, order.length);
+    }
     dailySession = { day, set, catalog };
   }
   activeSet = dailySession.set;
@@ -137,7 +161,7 @@ function finishDailyCard(id) {
 function showRetention() {
   let total = 0, correct = 0;
   for (const task of dailySession.catalog) {
-    const record = readReview(task.fields[0].reviewId);
+    const record = task.lexId ? wordProgress(task.lexId) : readReview(task.fields[0].reviewId);
     total += record?.delayedCount || 0;
     correct += record?.delayedCorrect || 0;
   }

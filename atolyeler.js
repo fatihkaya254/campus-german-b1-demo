@@ -127,8 +127,10 @@ function renderTwoRounds(task, state) {
   const actions = get("task-actions");
   const detail = get("task-detail");
   const step = (phase) => {
+    if (phase === "first") { state.attempt = newAttempt(); state.rubric = {}; }
     state.round = phase;
     state.assessed = phase === "done";
+    if (state.assessed) trackSelf(task, state);
     renderExercise();
     get("task-prompt").focus();
   };
@@ -164,6 +166,7 @@ function renderTwoRounds(task, state) {
     model.textContent = task.model;
     details.append(summary, model);
     get("task-review").append(details);
+    addTeacherRubric(task, state, get("task-review"));
     actions.append(exerciseButton("İki turu yeniden çalış", () => step("first")));
     get("task-next").className = "button primary";
   }
