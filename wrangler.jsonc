@@ -1,5 +1,6 @@
 {
-  "name": "campus-german-b1",
+  "name": "campus-german-b1-demo",
+  "build": {"command":"node sunucu/build.mjs"},
   "main": "sunucu/worker.mjs",
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
