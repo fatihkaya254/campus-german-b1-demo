@@ -115,6 +115,10 @@ function buildCourseCatalog() {
   for (const verb of verbs) {
     for (const [column, label] of columns) {
       const topic = topicFor("Grammatik", 0, "Fiil çekimi · " + label);
+      topic.caption = { de: label, tr: {
+        present: "Şimdiki zaman çekimi", past: "Präteritum çekimi", perfect: "Perfekt çekimi",
+        subjunctive: "Şimdiki zamanda dilek ve varsayım"
+      }[column] };
       persons.forEach((person, row) => {
         const id = verbReviewId(verb.name, column, row);
         const part = field("Fiil biçimi", ...verb[column][row].split("/"));

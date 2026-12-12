@@ -350,11 +350,14 @@ body:has(#practice:not([hidden])) main { padding-top:18px; }
 .grammar-family { margin:15px 0 0; }
 .grammar-family h3,.grammar-family h4 { margin:0 0 3px; color:var(--ink); font-size:15px; font-weight:650; line-height:1.4; }
 .grammar-family ul { margin:0; padding:0 0 0 12px; list-style:none; }
-.grammar-topic { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto; align-items:baseline; column-gap:12px;
+.grammar-topic { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; column-gap:12px;
   min-height:42px; padding:9px 5px; border-bottom:1px solid var(--line); text-decoration:none; line-height:1.4; }
 .grammar-topic:hover,.grammar-topic:focus-visible { background:#edf0fa; }
-.grammar-name { color:var(--pine); font-weight:550; }
-.grammar-form,.grammar-status { color:var(--muted); font-size:14px; overflow-wrap:anywhere; }
+.grammar-caption { overflow-wrap:anywhere; }
+.grammar-topic .grammar-name { color:var(--pine); font-weight:550; }
+.grammar-gloss { display:inline-block; max-width:100%; margin-inline-start:.35rem; color:var(--muted); font-size:.8125rem; font-weight:400; line-height:1.45; letter-spacing:normal; }
+.next-practice .grammar-gloss { color:inherit; }
+.grammar-status { color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
 .grammar-status { font-variant-numeric:tabular-nums; }
 .grammar-detail-form { font-size:19px; font-weight:600; }
 .unit-grammar { margin:16px 0; }

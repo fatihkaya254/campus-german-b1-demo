@@ -31,7 +31,9 @@ function currentSetKey() {
 
 function openExerciseModule(route, scoped) {
   activeModule = scoped || exerciseModules[route];
-  get("exercise-title").textContent = activeModule.title;
+  const heading = get("exercise-title");
+  if (activeModule.caption) heading.replaceChildren(grammarCaption(activeModule.caption));
+  else heading.textContent = activeModule.title;
   get("topic-filter").closest(".exercise-tools").hidden = !!(activeModule.daily || activeModule.scoped);
   if (activeModule.daily) {
     openDaily();

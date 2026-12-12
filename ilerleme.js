@@ -188,6 +188,7 @@ function openScopedTopic(topic, difficult) {
       return;
     }
     module = {route, title, tasks, scoped:true};
+    if(topic.caption)module.caption = difficult ? { ...topic.caption, tr: topic.caption.tr+" · Tekrar" } : topic.caption;
     scopedSets.set(route,module);
   }
   openExerciseModule(route,module);

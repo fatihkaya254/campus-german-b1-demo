@@ -121,7 +121,13 @@ function showOverview(root) {
   const title=resume ? "Kaldığın alıştırma" : "Sıradaki alıştırman";
   const next=section(title);next.classList.add("next-practice");
   const topic=resume?.label || (due ? dailyExercise[1] : "Kelime turu · "+wordChapters[ch-1].title);
-  next.append(el("p",topic,"next-title"));
+  const nextTitle=el("p",topic,"next-title");
+  if(resume?.href.startsWith("#konu-calismasi?")){
+    const params=new URLSearchParams(resume.href.split("?")[1]);
+    const caption=studyTopic(params.get("id"))?.caption;
+    if(caption)nextTitle.replaceChildren(grammarCaption(caption));
+  }
+  next.append(nextTitle);
   if(!resume)next.append(el("p",due?due+" kelime veya fiil alanının tekrar zamanı geldi.":"Ünite "+ch+" · En fazla 5 kelimenin anlamını seç, sonra Almancasını yaz.","next-detail"));
   const target=resume?.href.slice(1) || (due?dailyExercise[0]:pathTo("kelime-ogren",{c:ch,basla:1}));
   next.append(link(resume?"Kaldığım yerden devam et":due?"Tekrara başla":"Kelime turuna başla",target,"button primary"));
@@ -148,7 +154,7 @@ function showOverview(root) {
   const difficult=progressTopics.map(t=>[t,topicStats(t.tasks).weak]).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]).slice(0,3);
   if(difficult.length){
     const repeats=section("Tekrar edilecek konular");
-    for(const [t,n] of difficult)repeats.append(detailRow(t.title,n+" görev",pathTo("konu",{id:t.id})));
+    for(const [t,n] of difficult)repeats.append(t.caption ? grammarTopicRow(t,n+" görev") : detailRow(t.title,n+" görev",pathTo("konu",{id:t.id})));
     aside.append(repeats);
   }
   const main=el("div",undefined,"desk-body");main.append(areas,aside);
@@ -236,17 +242,21 @@ function topicRow(t) {
   const s=topicStats(t.tasks);
   return detailRow(t.title,s.done+" / "+t.tasks.length+" görev · "+(t.chapter?"Kapitel "+t.chapter:"Genel B1")+(s.weak?" · "+s.weak+" tekrar":""),pathTo("konu",{id:t.id}));
 }
-function grammarTopicRow(topic) {
+function grammarCaption({de,tr}) {
+  const caption=el("span",undefined,"grammar-caption");
+  const name=el("span",de,"grammar-name");
+  name.lang="de";
+  const gloss=el("small",tr,"grammar-gloss");
+  gloss.lang="tr";
+  caption.append(name," ",gloss);
+  return caption;
+}
+function grammarTopicRow(topic,note) {
   const row=link("",pathTo("konu",{id:topic.id}),"grammar-topic");
-  const name=el("span",topic.title,"grammar-name");
-  const form=el("span",topic.form,"grammar-form");
-  form.lang="de";
+  row.append(grammarCaption(topic.caption));
   const progress=topicStats(topic.tasks);
-  row.append(name,form);
-  if(progress.done || progress.weak){
-    const status=progress.weak ? progress.weak+" tekrar" : progress.done+"/"+topic.tasks.length+" tamamlandı";
-    row.append(el("small",status,"grammar-status"));
-  }
+  const status=note || (progress.weak ? progress.weak+" tekrar" : progress.done ? progress.done+"/"+topic.tasks.length+" tamamlandı" : "");
+  if(status)row.append(el("small",status,"grammar-status"));
   return row;
 }
 function grammarGroups(chapter, headingLevel) {
@@ -257,7 +267,9 @@ function grammarGroups(chapter, headingLevel) {
     for(const topic of family.topics){
       const item=el("li");item.append(grammarTopicRow(topic));list.append(item);
     }
-    group.append(el(headingLevel,family.title),list);groups.append(group);
+    const heading=el(headingLevel);
+    heading.append(grammarCaption(courseTopics.get(family.source).caption));
+    group.append(heading,list);groups.append(group);
   }
   return groups;
 }
@@ -290,8 +302,9 @@ function showTopics(root,q) {
       if(chapter!=="0")list.append(grammarTimeline(Number(chapter)));
       const general=ts.filter(t=>!t.chapter);
       if(general.length){
-        const block=section("Üniteler arası fiil çekimi");
-        general.forEach(t=>block.append(topicRow(t)));list.append(block);
+        const block=section("");
+        block.firstChild.append(grammarCaption({de:"Verbkonjugation",tr:"Üniteler arası fiil çekimi"}));
+        general.forEach(t=>block.append(grammarTopicRow(t,topicStats(t.tasks).done+"/"+t.tasks.length+" görev")));list.append(block);
       }
       continue;
     }
@@ -304,9 +317,9 @@ function showTopic(root,topic) {
   const grammar=topic.group==="Grammatik";
   root.append(link(grammar&&topic.chapter?"Kapitel "+topic.chapter+" dilbilgisine dön":"Konulara dön",
     pathTo("konular",{c:topic.chapter,alan:grammar?"Grammatik":undefined}),"text-link"),
-    el("p",(topic.chapter?"Kapitel "+topic.chapter:"Genel B1")+" · "+(topic.family||topic.group)),
+    el("p",(topic.chapter?"Kapitel "+topic.chapter:"Genel B1")+" · "+(topic.family?.de||topic.group)),
     el("p",s.done+" / "+topic.tasks.length+" görev tamamlandı · "+(topic.tasks.some(task=>task.fields)?accuracy(s.right,s.total):"Öz değerlendirme")));
-  if(topic.form){const form=el("p",topic.form,"grammar-detail-form");form.lang="de";root.append(form);}
+  if(topic.form && topic.form!==topic.caption?.de){const form=el("p",topic.form,"grammar-detail-form");form.lang="de";root.append(form);}
   const family=grammarFamilies.find(group=>group.source===topic.id);
   if(family){const block=section("Alt konular");family.topics.forEach(t=>block.append(grammarTopicRow(t)));root.append(block);}
   if(topic.rule)root.append(el("p",topic.rule,"topic-rule"));
@@ -357,7 +370,9 @@ function renderPanel(route,q) {
   const root=get("panel-content");root.replaceChildren();
   const topic=studyTopic(q.get("id"));
   const title=route==="konu"&&topic?topic.title:route==="konular"&&q.get("alan")==="Grammatik"?"Dilbilgisi konuları":panelPages[route]||panelPages.ozet;
-  get("panel-title").textContent=title;
+  const heading=get("panel-title");
+  if(route==="konu" && topic?.caption)heading.replaceChildren(grammarCaption(topic.caption));
+  else heading.textContent=title;
   const reference=route==="konu"?"konular":route;
   const subnav=get("reference-nav");
   subnav.hidden=!["kapiteller","konular","kelimelerim"].includes(reference);
