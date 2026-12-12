@@ -9,6 +9,8 @@ function pairInfo() {
 }
 function setSyncMessage(message) {
   const box=document.getElementById("sync-state");
+  box.toggleAttribute("data-quiet",message==="Cihazların eşitlendi." || message==="Kaydediliyor…");
+  if(box.textContent===message)return;
   box.hidden=!message;
   box.textContent=message;
 }

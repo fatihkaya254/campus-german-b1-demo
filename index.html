@@ -23,41 +23,34 @@
 </head>
 <body>
   <header class="mast"><div class="wrap mast-inner">
-    <a class="brand" href="#ozet"><span class="book" aria-hidden="true"></span>Campus German</a>
-    <span class="level">Deutsch · B1</span>
+    <a class="brand" href="#ozet"><span class="book" aria-hidden="true"></span>Campus German <span class="level">B1</span></a>
+    <nav id="course-nav" aria-label="Ana menü" hidden>
+      <a href="#ozet">Çalışma masam</a><a href="#moduller">Alıştırmalar</a><a href="#kapiteller">Ders içeriği</a>
+    </nav>
+    <a id="profile-link" href="#yedek" hidden><span id="profile-initial" aria-hidden="true"></span><span id="profile-name"></span></a>
   </div></header>
   <main class="wrap">
     <section id="name-screen" hidden>
       <form id="name-form" class="panel-block">
         <h1><label for="student-name">İsmin ne?</label></h1>
-        <p>Telefonda da aynı ismi kullan. Aynı ismi girenler aynı çalışmayı açar.</p>
-        <input id="student-name" type="text" autocomplete="given-name" maxlength="48" required>
+        <p>Almanca B1 sınavına hazırlanmak için ismini yaz. Telefonda aynı isimle kaldığın yerden devam edebilirsin.</p>
+        <input id="student-name" type="text" placeholder="Adın" autocomplete="given-name" maxlength="48" required>
         <button type="submit" class="primary">Başla</button>
+        <small>Aynı ismi girenler aynı çalışmayı açar.</small>
         <p id="name-status" role="status"></p>
       </form>
     </section>
     <p id="sync-state" role="status" hidden></p>
     <p id="storage-note" role="status" hidden>Tarayıcı tekrar kayıtlarını saklayamıyor. İlerlemen yalnızca bu açık oturumda tutuluyor.</p>
-    <nav id="course-nav" aria-label="Öğrenme menüsü">
-      <a href="#ozet">Sınava hazırlık</a><a href="#kelimelerim">Kelimelerim</a><a href="#konular">Konular</a><a href="#kapiteller">Kapitel</a><a href="#moduller">Modüller</a><a href="#yedek">Profilim</a>
-    </nav>
-    <section id="panel" hidden><h1 id="panel-title" tabindex="-1">Sınava hazırlık</h1><div id="panel-content"></div></section>
+
+    <section id="panel" hidden><h1 id="panel-title" tabindex="-1">Sınava hazırlık</h1><nav id="reference-nav" aria-label="Ders içeriği" hidden><a href="#kapiteller">Üniteler</a><a href="#konular">Konular</a><a href="#kelimelerim">Kelime defterim</a></nav><div id="panel-content"></div></section>
     <section id="home" hidden>
-      <h1 tabindex="-1">Çalışma modülleri</h1>
-      <nav aria-label="Çalışma modülleri"><ul class="module-list">
-        <li><a href="#bugunku-tekrar"><strong>Bugünkü tekrar</strong><span>Günü gelen fiil ve kelimeleri en fazla on soruda hatırla.</span></a></li>
-        <li><a href="#fiil-tablosu"><strong>Fiil çekim süper tablosu</strong><span>16 fiili altı şahısta çekimle, dört biçimi birlikte kontrol et.</span></a></li>
-        <li><a href="#kelime-ogren"><strong>Kelime öğren</strong><span>Kapitel kelimelerinin anlamını seç, sonra Almancasını hatırlayıp yaz.</span></a></li>
-        <li><a href="#kelimeyi-kullan"><strong>Kelimeyi kullan</strong><span>İsimlerin artikel ve çoğullarını, fiillerin edat ve öneklerini yaz.</span></a></li>
-        <li><a href="#cumleyi-tamamla"><strong>Cümleyi tamamla</strong><span>Boşlukları bağlama uygun ek, zamir veya sözcükle doldur.</span></a></li>
-        <li><a href="#cumleyi-yeniden-kur"><strong>Cümleyi yeniden kur</strong><span>Cümleleri dönüştür, birleştir veya istenen ögeyi olumsuzlaştır.</span></a></li>
-        <li><a href="#duruma-cevap-ver"><strong>Duruma cevap ver</strong><span>Bir durum hakkında konuş, e-posta veya kısa metin yaz.</span></a></li>
-        <li><a href="#dinle-ve-coz"><strong>Dinle ve çöz</strong><span>Bir mesajı veya anonsu dinle, ana fikri ve ayrıntıları bul.</span></a></li>
-        <li><a href="#eposta-atolyesi"><strong>E-posta düzeltme atölyesi</strong><span>Bir taslağı düzelt, kibar bir rica yaz ve yeni bir duruma uygula.</span></a></li>
-      </ul></nav>
+      <a class="back-link" href="#moduller" hidden>Tüm alıştırmalar</a>
+      <h1 tabindex="-1">Alıştırmalar</h1>
+      <div id="practice-menu"></div>
     </section>
     <section id="word-learn" hidden>
-      <a class="back-link" href="#moduller">← Modüller</a>
+      <a class="back-link" href="#moduller">Alıştırmalara dön</a>
       <h1 tabindex="-1">Kelime öğren</h1>
       <div class="exercise-tools"><label for="word-chapter">Ünite</label><select id="word-chapter" lang="de"></select></div>
       <article class="exercise-sheet" aria-labelledby="word-prompt">
@@ -70,8 +63,8 @@
       </article>
     </section>
     <section id="practice" hidden>
-      <a class="back-link" href="#moduller">← Modüller</a>
-      <h1 tabindex="-1">Fiil çekim süper tablosu</h1>
+      <a class="back-link" href="#moduller">Alıştırmalara dön</a>
+      <h1 tabindex="-1">Fiil çekim tablosu</h1>
       <div class="practice-layout">
         <nav class="verb-nav" aria-label="Çalışılacak fiiller">
           <h2>Fiiller</h2>
@@ -104,7 +97,7 @@
       </div>
     </section>
     <section id="exercises" hidden>
-      <a class="back-link" href="#moduller">← Modüller</a>
+      <a class="back-link" href="#moduller">Alıştırmalara dön</a>
       <h1 tabindex="-1" id="exercise-title"></h1>
       <div class="exercise-tools">
         <label for="topic-filter">Çalışma seti</label>

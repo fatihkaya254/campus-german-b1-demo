@@ -197,6 +197,13 @@ function showRoute(moveFocus) {
   const needsName = !pairInfo()?.name;
   get("name-screen").hidden = !needsName;
   get("course-nav").hidden = needsName;
+  get("profile-link").hidden = needsName;
+  if(!needsName){
+    const name=pairInfo().name;
+    get("profile-name").textContent=name;
+    get("profile-initial").textContent=Array.from(name)[0].toLocaleUpperCase("tr");
+    get("profile-link").setAttribute("aria-label","Profilim · "+name);
+  }
   if (needsName) {
     for (const id of ["panel","home","word-learn","practice","exercises"]) get(id).hidden = true;
     document.title = "İsmin ne? · Campus German B1";
@@ -218,10 +225,15 @@ function showRoute(moveFocus) {
   get("practice").hidden = !practice;
   get("exercises").hidden = !exercise;
   if (panel) renderPanel(route, q);
+  if (modules) practiceMenu(q.get("alan"));
   if (learning) {
     const chapter = Number(q.get("c"));
     if (chapter >= 1 && chapter <= 10) saveReview("learn.chapter", chapter - 1);
     openWordLearning(isFiltered);
+    if(!isFiltered && q.get("basla")==="1"){
+      q.delete("basla");history.replaceState(null,"","#"+pathTo(route,Object.fromEntries(q)));
+      if(!learnState.round?.queue.length)beginWordRound();
+    }
   }
   if (practice && verbs.some(v => v.name === q.get("verb"))) {
     select.value = q.get("verb");
@@ -229,11 +241,16 @@ function showRoute(moveFocus) {
   }
   if (scoped) openScopedTopic(topic, q.has("zor"));
   else if (exercise) openExerciseModule(route);
-  const back = get("exercises").querySelector(".back-link");
-  back.href = scoped ? "#" + pathTo("konu", {id:topic.id}) : "#moduller";
-  back.textContent = scoped ? "← Konuya dön" : "← Modüller";
-  for (const a of get("course-nav").querySelectorAll("a")) {
-    const active = panel ? (route === "konu" ? "konular" : panelPages[route] ? route : "ozet") : scoped ? "konular" : isFiltered ? "kelimelerim" : "moduller";
+  const area=practiceAreas.find(g=>g.id===q.get("alan") && g.modules.some(([r])=>r===route));
+  const sourceChapter=learning && Number(q.get("unite"));
+  const fromUnit=sourceChapter>=1 && sourceChapter<=wordChapters.length;
+  const parentRoute=fromUnit ? pathTo("kapiteller",{c:sourceChapter}) : scoped ? pathTo("konu",{id:topic.id}) : isFiltered ? readReview("learn.return")||"kelimelerim" : pathTo("moduller",{alan:area?.id});
+  const parentLabel=fromUnit ? "Ünite "+sourceChapter+" içeriğine dön" : scoped ? "Konuya dön" : isFiltered ? "Kelime listesine dön" : area ? area.title+" alıştırmalarına dön" : "Alıştırmalara dön";
+  for(const back of document.querySelectorAll("#word-learn .back-link,#practice .back-link,#exercises .back-link")){
+    back.href="#"+parentRoute;back.textContent=parentLabel;
+  }
+  const active=route==="yedek"?"yedek":fromUnit||scoped||isFiltered||["kapiteller","konular","konu","kelimelerim"].includes(route)?"kapiteller":modules||learning||practice||exercise?"moduller":"ozet";
+  for (const a of document.querySelectorAll("#course-nav a,#profile-link")) {
     if (a.hash.slice(1) === active) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
   }
