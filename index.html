@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ec">
+  <title>Çalışma modülleri · Campus German B1</title>
+  <link rel="stylesheet" href="moduller.css">
+  <script src="verben.js" defer></script>
+  <script src="alistirma-verileri.js" defer></script>
+  <script src="tekrar.js" defer></script>
+  <script src="atolyeler.js" defer></script>
+  <script src="alistirmalar.js" defer></script>
+  <script src="moduller.js" defer></script>
+</head>
+<body>
+  <header class="mast"><div class="wrap mast-inner">
+    <a class="brand" href="#moduller"><span class="book" aria-hidden="true"></span>Campus German</a>
+    <span class="level">Deutsch · B1</span>
+  </div></header>
+  <main class="wrap">
+    <p id="storage-note" role="status" hidden>Tarayıcı tekrar kayıtlarını saklayamıyor. İlerlemen yalnızca bu açık oturumda tutuluyor.</p>
+    <section id="home">
+      <h1 tabindex="-1">Çalışma modülleri</h1>
+      <nav aria-label="Çalışma modülleri"><ul class="module-list">
+        <li><a href="#bugunku-tekrar"><strong>Bugünkü tekrar</strong><span>Günü gelen fiil ve kelimeleri en fazla on soruda hatırla.</span></a></li>
+        <li><a href="#fiil-tablosu"><strong>Fiil çekim süper tablosu</strong><span>16 fiili altı şahısta çekimle, dört biçimi birlikte kontrol et.</span></a></li>
+        <li><a href="#kelimeyi-kullan"><strong>Kelimeyi kullan</strong><span>İsimlerin artikel ve çoğullarını, fiillerin edat ve öneklerini yaz.</span></a></li>
+        <li><a href="#cumleyi-tamamla"><strong>Cümleyi tamamla</strong><span>Boşlukları bağlama uygun ek, zamir veya sözcükle doldur.</span></a></li>
+        <li><a href="#cumleyi-yeniden-kur"><strong>Cümleyi yeniden kur</strong><span>Cümleleri dönüştür, birleştir veya istenen ögeyi olumsuzlaştır.</span></a></li>
+        <li><a href="#duruma-cevap-ver"><strong>Duruma cevap ver</strong><span>Bir durum hakkında konuş, e-posta veya kısa metin yaz.</span></a></li>
+        <li><a href="#dinle-ve-coz"><strong>Dinle ve çöz</strong><span>Bir mesajı veya anonsu dinle, ana fikri ve ayrıntıları bul.</span></a></li>
+        <li><a href="#eposta-atolyesi"><strong>E-posta düzeltme atölyesi</strong><span>Bir taslağı düzelt, kibar bir rica yaz ve yeni bir duruma uygula.</span></a></li>
+      </ul></nav>
+    </section>
+    <section id="practice" hidden>
+      <a class="back-link" href="#moduller">← Ana sayfa</a>
+      <h1 tabindex="-1">Fiil çekim süper tablosu</h1>
+      <div class="practice-layout">
+        <nav class="verb-nav" aria-label="Çalışılacak fiiller">
+          <h2>Fiiller</h2>
+          <button type="button" class="skip-table" id="skip-verbs">Tabloya geç</button>
+          <ul id="verb-list" lang="de"></ul>
+        </nav>
+        <div class="practice-content">
+          <div class="worksheet">
+            <div class="work-head">
+              <div><h2 class="verb-title" id="verb-title" lang="de"></h2><label for="verb">Çalışılacak fiil</label><select lang="de" id="verb"></select><p id="meaning"></p></div>
+              <div class="counter"><strong id="filled">0 / 24</strong><span>hücre dolu</span></div>
+            </div>
+            <p class="instruction" lang="de">Ergänze die Verbformen ohne Pronomen. Schreibe im Perfekt das Hilfsverb mit. Verwende im Konjunktiv II die einfache Form.</p>
+            <p id="modal-note" class="modal-note" hidden>Modal fiilin Perfekt biçimini, yanında başka bir mastar olmadan yaz.</p>
+            <table aria-label="Şahsa ve zamana göre fiil çekimleri">
+              <thead><tr><th scope="col">Şahıs</th><th scope="col">Präsens</th><th scope="col">Präteritum</th><th scope="col">Perfekt</th><th scope="col">Konjunktiv II <small>(Gegenwart)</small></th></tr></thead>
+              <tbody id="grid"></tbody>
+            </table>
+            <div class="work-foot">
+              <p id="result" role="status" aria-live="polite"></p>
+              <div class="actions">
+                <button type="button" class="button primary" id="check">Tüm tabloyu kontrol et</button>
+                <button type="button" class="button primary" id="again" hidden>Yeniden çalış</button>
+                <button type="button" class="button secondary" id="reveal" aria-pressed="false">Cevapları göster</button>
+              </div>
+            </div>
+          </div>
+          <div class="references">Kaynaklar · <a id="source" target="_blank" rel="noopener">Fiilin çekim tablosu</a></div>
+        </div>
+      </div>
+    </section>
+    <section id="exercises" hidden>
+      <a class="back-link" href="#moduller">← Ana sayfa</a>
+      <h1 tabindex="-1" id="exercise-title"></h1>
+      <div class="exercise-tools">
+        <label for="topic-filter">Çalışma seti</label>
+        <select id="topic-filter"></select>
+      </div>
+      <article class="exercise-sheet" aria-labelledby="task-prompt">
+        <div class="exercise-meta"><span id="task-context"></span><span id="task-number"></span></div>
+        <h2 tabindex="-1" id="task-prompt" lang="de"></h2>
+        <p id="task-detail"></p>
+        <div id="task-material" lang="de"></div>
+        <div id="task-response"></div>
+        <p id="task-feedback" role="status"></p>
+        <div id="task-review"></div>
+        <div id="task-actions" class="actions"></div>
+      </article>
+      <div class="exercise-paging"><button class="button secondary" id="task-prev" type="button">← Önceki</button>
+        <button class="button secondary" id="task-next" type="button">Sonraki →</button></div>
+    </section>
+    <noscript>Çekim alıştırmasını kullanmak için tarayıcınızda JavaScript’i etkinleştirin.</noscript>
+  </main>
+</body>
+</html>

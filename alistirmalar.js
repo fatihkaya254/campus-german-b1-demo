@@ -1,0 +1,382 @@
+"use strict";
+
+const moduleSessions = new Map();
+const mixedTopic = "Karışık tekrar";
+let activeModule;
+let activeSet;
+
+function exerciseButton(text, handler, primary = false) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button " + (primary ? "primary" : "secondary");
+  button.textContent = text;
+  button.addEventListener("click", handler);
+  return button;
+}
+
+function makeSet(tasks, mixed) {
+  const order = tasks.slice();
+  if (mixed) {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+  }
+  return { order, index: 0, drafts: new Map() };
+}
+
+function openExerciseModule(route) {
+  activeModule = exerciseModules[route];
+  get("exercise-title").textContent = activeModule.title;
+  get("topic-filter").closest(".exercise-tools").hidden = !!activeModule.daily;
+  if (activeModule.daily) {
+    openDaily();
+    return;
+  }
+  const topics = [...new Set(activeModule.tasks.map(task => task.topic))];
+  if (!moduleSessions.has(activeModule)) {
+    moduleSessions.set(activeModule, { topic: topics[0], sets: new Map() });
+  }
+  const filter = get("topic-filter");
+  if (!activeModule.sequential) topics.push(mixedTopic);
+  filter.replaceChildren(...topics.map(topic => new Option(topic, topic)));
+  filter.value = moduleSessions.get(activeModule).topic;
+  chooseExerciseSet();
+}
+
+function chooseExerciseSet(restart = false) {
+  const session = moduleSessions.get(activeModule);
+  session.topic = get("topic-filter").value;
+  const mixed = session.topic === mixedTopic;
+  if (restart || !session.sets.has(session.topic)) {
+    const tasks = mixed ? activeModule.tasks : activeModule.tasks.filter(task => task.topic === session.topic);
+    session.sets.set(session.topic, makeSet(tasks, mixed));
+  }
+  activeSet = session.sets.get(session.topic);
+  renderExercise();
+}
+
+function changeQuestion(index) {
+  activeSet.index = index;
+  renderExercise();
+  get("task-prompt").focus();
+}
+
+function exerciseDraft(task) {
+  if (!activeSet.drafts.has(task)) {
+    const size = task.fields ? task.fields.length : 1;
+    activeSet.drafts.set(task, {
+      values: Array(size).fill(""), marks: Array(size).fill(""), checked: false,
+      reveal: false, reviewed: false, assessed: false, ticks: new Set()
+    });
+  }
+  return activeSet.drafts.get(task);
+}
+
+function exerciseDone(task, state) {
+  if (!state) return false;
+  return task.fields ? state.marks.every(mark => mark === "correct") : state.assessed;
+}
+
+function renderSetResult() {
+  const { order, drafts } = activeSet;
+  const unfinished = order.findIndex(task => !exerciseDone(task, drafts.get(task)));
+  const count = order.filter(task => exerciseDone(task, drafts.get(task))).length;
+  get("task-prompt").lang = "tr";
+  get("task-prompt").textContent = "Set özeti";
+  get("task-detail").textContent = count + " / " + order.length + " görev tamamlandı.";
+  if (unfinished >= 0) get("task-actions").append(exerciseButton("Eksiklere dön", () => changeQuestion(unfinished), true));
+  if (activeModule.daily) {
+    showRetention();
+    return;
+  }
+  get("task-actions").append(exerciseButton("Seti yeniden çöz", () => {
+    chooseExerciseSet(true);
+    get("task-prompt").focus();
+  }, unfinished < 0));
+}
+
+function renderExercise() {
+  const { index, order } = activeSet;
+  const summary = index === order.length;
+  const task = order[index];
+  get("task-material").querySelector("audio")?.pause();
+  for (const id of ["task-material", "task-response", "task-feedback", "task-review", "task-actions"]) get(id).replaceChildren();
+  get("task-prev").disabled = index === 0;
+  get("task-next").disabled = false;
+  get("task-next").hidden = summary;
+  get("task-next").className = "button secondary";
+  get("task-detail").lang = "tr";
+  get("task-next").textContent = index === order.length - 1 ? "Set özetini gör" : "Sonraki →";
+  get("task-number").textContent = summary ? "" : "Görev " + (index + 1) + " / " + order.length;
+  get("task-context").textContent = task?.chapter ? "Kapitel " + task.chapter : "";
+  if (summary) {
+    renderSetResult();
+    return;
+  }
+  get("task-prompt").lang = "de";
+  get("task-prompt").textContent = task.prompt;
+  get("task-detail").textContent = task.direction || task.detail || "";
+  if (task.direction) get("task-detail").lang = "de";
+  const state = exerciseDraft(task);
+  if (activeModule.sequential) get("task-next").disabled = !exerciseDone(task, state);
+  get("task-material").lang = "de";
+  if (task.mail) renderMail(task);
+  if (task.clip && !renderListening(task, state)) return;
+  if (state.round) renderTwoRounds(task, state);
+  else if (task.fields) renderClosedTask(task, state);
+  else renderOpenTask(task, state);
+}
+
+function exerciseAnswer(value) {
+  return normalized(value).replace(/[.!?]+$/u, "").replace(/\s*,\s*/gu, ", ").trim();
+}
+
+function renderClosedTask(task, state) {
+  const inputs = [];
+  const solutions = [];
+  const response = get("task-response");
+  response.className = "exercise-fields";
+  if (task.fields.length > 1 && task.prompt.includes("___")) {
+    const prompt = get("task-prompt");
+    prompt.replaceChildren();
+    task.prompt.split("___").forEach((part, i) => {
+      if (i) {
+        const marker = document.createElement("button");
+        marker.type = "button";
+        marker.className = "gap-marker";
+        marker.textContent = i;
+        marker.lang = "tr";
+        marker.setAttribute("aria-label", i + ". boşluğa git");
+        marker.addEventListener("click", () => inputs[i - 1].focus());
+        prompt.append(marker);
+      }
+      prompt.append(part);
+    });
+  }
+  function updateFeedback() {
+    const count = state.marks.filter(mark => mark === "correct").length;
+    const complete = count === inputs.length;
+    const feedback = get("task-feedback");
+    const empty = state.values.filter(value => !value.trim()).length;
+    const wrong = state.marks.includes("wrong");
+    const parts = [];
+    if (state.checked) {
+      parts.push(complete ? "Tümü doğru." : count + " / " + inputs.length + " alan doğru.");
+      if (empty) parts.push(empty + " alan boş.");
+      if (wrong) parts.push(task.hint || "İşaretli alanı düzeltip tekrar kontrol et.");
+    }
+    const message = parts.join(" ");
+    if (feedback.textContent !== message) feedback.textContent = message;
+    check.hidden = complete;
+    retry.hidden = !complete || activeModule.daily || activeModule.sequential;
+    if (activeModule.sequential) get("task-next").disabled = !complete;
+    reveal.hidden = complete;
+    get("task-next").className = "button " + (complete ? "primary" : "secondary");
+    check.textContent = state.checked ? "Tekrar kontrol et" : "Kontrol et";
+    reveal.textContent = state.reveal ? "Cevapları gizle" : "Cevapları göster";
+    reveal.setAttribute("aria-pressed", String(state.reveal));
+    for (const [i, input] of inputs.entries()) {
+      const mark = state.marks[i];
+      input.dataset.mark = mark;
+      input.readOnly = mark === "correct";
+      if (task.options) input.disabled = input.readOnly;
+      input.tabIndex = input.readOnly ? -1 : 0;
+      input.setAttribute("aria-invalid", String(mark === "wrong"));
+      const expected = task.fields[i].answers[0];
+      const missingArticle = mark === "wrong" && expected.startsWith("die ") &&
+        exerciseAnswer(expected.slice(4)) === exerciseAnswer(state.values[i]);
+      solutions[i].textContent = state.reveal && !input.readOnly ? "Doğrusu · " + expected :
+        missingArticle ? "Çoğulu artikeliyle yaz." : "";
+    }
+  }
+  for (const [i, part] of task.fields.entries()) {
+    const label = document.createElement("label");
+    const group = document.createElement("div");
+    group.className = "exercise-field";
+    label.textContent = part.label;
+    const input = document.createElement(task.options ? "select" : task.multiline ? "textarea" : "input");
+    if (task.options) {
+      input.add(new Option("Bir cevap seç", ""));
+      for (const option of task.options) input.add(new Option(option, option));
+    }
+    if (task.multiline) input.rows = 2;
+    input.id = "task-input-" + i;
+    label.htmlFor = input.id;
+    input.lang = "de";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.value = state.values[i];
+    input.addEventListener("input", () => {
+      state.values[i] = input.value;
+      state.marks[i] = "";
+      updateFeedback();
+    });
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !task.options && !task.multiline && !event.isComposing && !check.hidden) {
+        event.preventDefault();
+        check.click();
+      }
+    });
+    const answer = document.createElement("small");
+    answer.id = "task-solution-" + i;
+    input.setAttribute("aria-describedby", answer.id);
+    inputs.push(input);
+    solutions.push(answer);
+    group.append(label, input, answer);
+    response.append(group);
+  }
+  const check = exerciseButton("Kontrol et", () => {
+    if (activeModule.daily && dailySession.day !== studyDay()) {
+      openDaily();
+      return;
+    }
+    const hadListeningReview = state.listeningReviewed;
+    state.checked = true;
+    state.marks = task.fields.map((part, i) => {
+      if (!state.values[i].trim()) return "empty";
+      const normalize = task.clip ? listeningAnswer : exerciseAnswer;
+      const correct = part.answers.some(answer => normalize(answer) === normalize(state.values[i]));
+      if (state.marks[i] !== "correct") recordReview(part.reviewId, correct, state.helped?.has(i));
+      return correct ? "correct" : "wrong";
+    });
+    if (activeModule.daily && state.marks.every(mark => mark === "correct")) finishDailyCard(task.fields[0].reviewId);
+    if (task.clip && !task.options && !hadListeningReview && state.values.some(v => v.trim())) {
+      state.listeningReviewed = true;
+      get("task-material").querySelector("audio")?.pause();
+      get("task-material").replaceChildren();
+      renderListening(task, state);
+    }
+    updateFeedback();
+    const first = inputs.find(input => input.dataset.mark === "wrong") || inputs.find(input => !input.readOnly);
+    if (first) first.focus();
+    else get("task-next").focus();
+  }, true);
+  const retry = exerciseButton("Yeniden çöz", () => {
+    activeSet.drafts.delete(task);
+    renderExercise();
+    get("task-response").querySelector("input, textarea").focus();
+  });
+  const reveal = exerciseButton("Cevapları göster", () => {
+    state.reveal = !state.reveal;
+    if (state.reveal) {
+      state.helped ??= new Set();
+      task.fields.forEach((part, i) => {
+        if (state.marks[i] === "correct") return;
+        state.helped.add(i);
+        exposeReviewAnswer(part.reviewId);
+      });
+    }
+    updateFeedback();
+  });
+  get("task-actions").append(check, reveal, retry);
+  updateFeedback();
+}
+
+function renderOpenTask(task, state) {
+  const response = get("task-response");
+  response.className = "open-response";
+  const review = get("task-review");
+  const compare = exerciseButton(task.spoken ? "Sesli yanıtımı değerlendireyim" : "Yanıtımı karşılaştır", () => {
+    state.reviewed = true;
+    renderExercise();
+    get("review-heading").focus();
+  }, true);
+  if (task.spoken) {
+    response.textContent = "Önce sesli yanıt ver, ardından örnekle karşılaştır.";
+  } else {
+    const label = document.createElement("label");
+    label.textContent = "Almanca yanıtın";
+    const area = document.createElement("textarea");
+    area.lang = "de";
+    area.rows = task.criteria.length > 3 ? 6 : 4;
+    area.value = state.values[0];
+    area.readOnly = state.reviewed;
+    const count = document.createElement("small");
+    function updateText() {
+      state.values[0] = area.value;
+      count.textContent = (area.value.trim().match(/\S+/gu) || []).length + " kelime" + (task.target ? " · Hedef " + task.target : "");
+      compare.disabled = !area.value.trim();
+    }
+    area.addEventListener("input", updateText);
+    updateText();
+    label.append(area);
+    response.append(label, count);
+  }
+  if (!state.reviewed) {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Görev ölçütleri";
+    const list = document.createElement("ul");
+    for (const criterion of task.criteria) {
+      const item = document.createElement("li");
+      item.textContent = criterion;
+      list.append(item);
+    }
+    details.append(summary, list);
+    review.append(details);
+    get("task-actions").append(compare);
+    if (task.spoken) get("task-actions").append(exerciseButton("İki tur çalış", () => {
+      state.round = "first";
+      renderExercise();
+      get("task-prompt").focus();
+    }));
+    return;
+  }
+  const heading = document.createElement("h3");
+  heading.id = "review-heading";
+  heading.tabIndex = -1;
+  heading.textContent = "Örnek yanıt";
+  const model = document.createElement("p");
+  model.lang = "de";
+  model.textContent = task.model;
+  const checklist = document.createElement("fieldset");
+  const legend = document.createElement("legend");
+  legend.textContent = "Kendi yanıtını değerlendir";
+  checklist.append(legend);
+  const finish = exerciseButton("Değerlendirmeyi bitir", () => {
+    state.assessed = true;
+    updateProgress();
+    get("task-next").focus();
+  }, true);
+  function updateProgress() {
+    get("task-feedback").textContent = (state.assessed ? "Değerlendirme tamamlandı. " : "") +
+      state.ticks.size + " / " + task.criteria.length + " ölçüt işaretli.";
+    finish.hidden = state.assessed;
+    if (activeModule.sequential) get("task-next").disabled = !state.assessed;
+    get("task-next").className = "button " + (state.assessed ? "primary" : "secondary");
+  }
+  task.criteria.forEach((criterion, i) => {
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = state.ticks.has(i);
+    box.addEventListener("change", () => {
+      state.assessed = false;
+      if (box.checked) state.ticks.add(i);
+      else state.ticks.delete(i);
+      updateProgress();
+    });
+    label.append(box, criterion);
+    checklist.append(label);
+  });
+  review.append(heading, model, checklist);
+  updateProgress();
+  get("task-actions").append(finish, exerciseButton(task.spoken ? "Yeniden sesli yanıt ver" : "Yanıtımı düzenle", () => {
+    state.reviewed = false;
+    state.assessed = false;
+    state.ticks.clear();
+    renderExercise();
+    (get("task-response").querySelector("textarea") || get("task-prompt")).focus();
+  }));
+}
+
+document.getElementById("topic-filter").addEventListener("change", () => chooseExerciseSet());
+document.getElementById("task-prev").addEventListener("click", () => changeQuestion(activeSet.index - 1));
+document.getElementById("task-next").addEventListener("click", () => changeQuestion(activeSet.index + 1));
+
+function refreshDailyDate() {
+  if (!document.hidden && location.hash === "#bugunku-tekrar" && dailySession?.day !== studyDay()) openDaily();
+}
+document.addEventListener("visibilitychange", refreshDailyDate);
+window.addEventListener("focus", refreshDailyDate);

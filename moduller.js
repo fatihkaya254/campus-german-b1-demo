@@ -1,0 +1,223 @@
+"use strict";
+
+const persons = ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"];
+const columns = [
+  ["present", "Präsens"],
+  ["past", "Präteritum"],
+  ["perfect", "Perfekt"],
+  ["subjunctive", "Konjunktiv II (Gegenwart)"]
+];
+const get = id => document.getElementById(id);
+const select = get("verb");
+const cells = [];
+const drafts = new Map();
+const modalVerbs = new Set(["können", "müssen", "dürfen", "sollen", "wollen", "mögen"]);
+const statusLabels = { correct: "Doğru, kilitli", wrong: "Yanlış", empty: "Boş" };
+let currentVerb;
+let draft;
+
+function newDraft() {
+  return {
+    values: Array(24).fill(""),
+    statuses: Array(24).fill(""),
+    helped: new Set(),
+    checked: false,
+    revealed: false
+  };
+}
+
+function buildGrid() {
+  for (const [row, person] of persons.entries()) {
+    const tr = get("grid").insertRow();
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.lang = "de";
+    heading.textContent = person;
+    tr.append(heading);
+
+    for (const [column, label] of columns) {
+      const index = cells.length;
+      const td = tr.insertCell();
+      const mobileLabel = document.createElement("label");
+      mobileLabel.className = "mobile-label";
+      mobileLabel.htmlFor = "answer-" + index;
+      mobileLabel.textContent = label;
+      const input = document.createElement("input");
+      input.id = mobileLabel.htmlFor;
+      input.lang = "de";
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.setAttribute("autocapitalize", "none");
+      input.setAttribute("aria-label", person + " · " + label);
+      const status = document.createElement("span");
+      status.className = "cell-state";
+      status.id = "status-" + index;
+      const solution = document.createElement("span");
+      solution.className = "solution";
+      solution.id = "solution-" + index;
+      input.setAttribute("aria-describedby", status.id + " " + solution.id);
+      const field = document.createElement("div");
+      field.className = "answer-field";
+      field.append(input, status);
+      td.append(mobileLabel, field, solution);
+      input.addEventListener("input", () => {
+        draft.values[index] = input.value;
+        draft.statuses[index] = "";
+        renderCell(cells[index], index);
+        updateSummary();
+      });
+      cells.push({ row, column, td, input, status, solution });
+    }
+  }
+}
+
+function normalized(value) {
+  return value.normalize("NFC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("de");
+}
+
+function updateCount() {
+  get("filled").textContent = draft.values.filter(value => value.trim()).length + " / 24";
+}
+
+function answers(cell) {
+  return currentVerb[cell.column][cell.row].split("/");
+}
+
+function renderCell(cell, index) {
+  const status = draft.statuses[index];
+  const value = draft.values[index];
+  const locked = status === "correct";
+  const hint = draft.revealed && !locked ? answers(cell)[0] : "";
+  cell.td.dataset.status = status;
+  if (cell.input.value !== value) cell.input.value = value;
+  cell.input.readOnly = locked;
+  cell.input.tabIndex = locked ? -1 : 0;
+  cell.input.setAttribute("aria-invalid", String(status === "wrong"));
+  cell.status.textContent = statusLabels[status] || "";
+  cell.input.placeholder = value.length ? "" : hint;
+  cell.solution.textContent = hint ? "Doğrusu · " + hint : "";
+  cell.solution.classList.toggle("visually-hidden", !value.length);
+}
+
+function updateSummary() {
+  updateCount();
+  const correct = draft.statuses.filter(status => status === "correct").length;
+  const wrong = draft.statuses.filter(status => status === "wrong").length;
+  const empty = draft.values.filter(value => !value.trim()).length;
+  const pending = cells.length - correct - wrong - empty;
+  const complete = correct === cells.length;
+  const totals = [correct + " doğru", wrong + " yanlış", empty + " boş"];
+  if (pending) totals.push(pending + " kontrol bekliyor");
+  if (draft.checked) {
+    const message = totals.join(" · ");
+    if (get("result").textContent !== message) get("result").textContent = message;
+  } else {
+    get("result").textContent = "";
+  }
+  get("check").hidden = complete;
+  get("check").textContent = draft.checked ? "Tekrar kontrol et" : "Tüm tabloyu kontrol et";
+  get("again").hidden = !complete;
+  get("reveal").hidden = complete;
+}
+
+function render() {
+  cells.forEach(renderCell);
+  updateSummary();
+  get("reveal").textContent = draft.revealed ? "Cevapları gizle" : "Cevapları göster";
+  get("reveal").setAttribute("aria-pressed", String(draft.revealed));
+}
+
+function chooseVerb() {
+  currentVerb = verbs[select.selectedIndex];
+  if (!drafts.has(currentVerb.name)) drafts.set(currentVerb.name, newDraft());
+  draft = drafts.get(currentVerb.name);
+  get("verb-title").textContent = currentVerb.name;
+  for (const button of get("verb-list").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.value === currentVerb.name));
+  }
+  get("meaning").textContent = currentVerb.meaning;
+  get("modal-note").hidden = !modalVerbs.has(currentVerb.name);
+  get("source").href = currentVerb.source;
+  render();
+}
+
+get("check").addEventListener("click", () => {
+  draft.statuses = cells.map((cell, index) => {
+    const value = normalized(draft.values[index]);
+    if (!value) return "empty";
+    const correct = answers(cell).includes(value);
+    if (draft.statuses[index] !== "correct") {
+      recordReview(verbReviewId(currentVerb.name, cell.column, cell.row), correct, draft.helped.has(index));
+    }
+    return correct ? "correct" : "wrong";
+  });
+  draft.checked = true;
+  render();
+  const first = cells.find(cell => cell.td.dataset.status === "wrong") || cells.find(cell => !cell.input.readOnly);
+  if (first) {
+    first.input.focus();
+    first.input.select();
+  } else {
+    get("again").focus();
+  }
+});
+
+get("skip-verbs").addEventListener("click", () => {
+  const available = cells.find(cell => !cell.input.readOnly);
+  (available?.input || get("again")).focus();
+});
+
+get("again").addEventListener("click", () => {
+  drafts.delete(currentVerb.name);
+  chooseVerb();
+  cells[0].input.focus();
+});
+
+get("reveal").addEventListener("click", () => {
+  draft.revealed = !draft.revealed;
+  if (draft.revealed) {
+    cells.forEach((cell, index) => {
+      if (draft.statuses[index] === "correct") return;
+      draft.helped.add(index);
+      exposeReviewAnswer(verbReviewId(currentVerb.name, cell.column, cell.row));
+    });
+  }
+  render();
+});
+
+function showRoute(moveFocus) {
+  get("task-material").querySelector("audio")?.pause();
+  const route = location.hash.slice(1);
+  const practice = route === "fiil-tablosu";
+  const exercise = Object.hasOwn(exerciseModules, route);
+  get("exercises").hidden = !exercise;
+  if (exercise) openExerciseModule(route);
+  get("practice").hidden = !practice;
+  get("home").hidden = practice || exercise;
+  const title = document.querySelector(practice ? "#practice h1" : exercise ? "#exercise-title" : "#home h1");
+  document.title = title.textContent + " · Campus German B1";
+  if (moveFocus) {
+    title.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+}
+
+for (const verb of verbs) {
+  select.add(new Option(verb.name, verb.name));
+  const item = document.createElement("li");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.value = verb.name;
+  button.textContent = verb.name;
+  button.addEventListener("click", () => {
+    select.value = verb.name;
+    chooseVerb();
+  });
+  item.append(button);
+  get("verb-list").append(item);
+}
+buildGrid();
+chooseVerb();
+select.addEventListener("change", chooseVerb);
+window.addEventListener("hashchange", () => showRoute(true));
+showRoute(false);
