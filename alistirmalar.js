@@ -137,6 +137,36 @@ function exerciseAnswer(value) {
   return normalized(value).replace(/[.!?]+$/u, "").replace(/\s*,\s*/gu, ", ").trim();
 }
 
+function answerChoices(task, state, i, onEdit) {
+  const part = task.fields[i];
+  const group = el("fieldset", undefined, "answer-choices");
+  group.append(el("legend", part.label));
+  if (!state.choiceOptions) {
+    // Redemittel distractors are sampled on load. Keep the same choices when a draft is resumed.
+    state.choiceOptions = task.options.slice();
+    const previous = state.values[i];
+    if (previous && !state.choiceOptions.includes(previous)) {
+      const distractor = state.choiceOptions.findIndex(option => !part.answers.includes(option));
+      if (distractor >= 0) state.choiceOptions[distractor] = previous;
+    }
+  }
+  for (const option of state.choiceOptions) {
+    const row = el("label", undefined, "answer-choice");
+    const radio = el("input");
+    radio.type = "radio";
+    radio.name = "task-choice-" + i;
+    radio.value = option;
+    radio.checked = state.values[i] === option;
+    radio.setAttribute("aria-describedby", "task-solution-" + i);
+    radio.addEventListener("change", () => onEdit(i, option));
+    const text = el("span", option);
+    text.lang = "de";
+    row.append(radio, text);
+    group.append(row);
+  }
+  return group;
+}
+
 function renderClosedTask(task, state) {
   const inputs = [];
   const solutions = [];
@@ -153,11 +183,20 @@ function renderClosedTask(task, state) {
         marker.textContent = i;
         marker.lang = "tr";
         marker.setAttribute("aria-label", i + ". boşluğa git");
-        marker.addEventListener("click", () => inputs[i - 1].focus());
+        marker.addEventListener("click", () => focusField(inputs[i - 1]));
         prompt.append(marker);
       }
       prompt.append(part);
     });
+  }
+  function focusField(input) {
+    const target = input.querySelector("input:checked") || input.querySelector("input") || input;
+    target.focus();
+  }
+  function editField(i, value) {
+    state.values[i] = value;
+    state.marks[i] = "";
+    updateFeedback();
   }
   function updateFeedback() {
     const count = state.marks.filter(mark => mark === "correct").length;
@@ -184,51 +223,51 @@ function renderClosedTask(task, state) {
     for (const [i, input] of inputs.entries()) {
       const mark = state.marks[i];
       input.dataset.mark = mark;
-      input.readOnly = mark === "correct";
-      if (task.options) input.disabled = input.readOnly;
-      input.tabIndex = input.readOnly ? -1 : 0;
+      const locked = mark === "correct";
+      if (task.options) {
+        input.disabled = locked;
+      } else {
+        input.readOnly = locked;
+        input.tabIndex = locked ? -1 : 0;
+      }
       input.setAttribute("aria-invalid", String(mark === "wrong"));
       const expected = task.fields[i].answers[0];
       const missingArticle = mark === "wrong" && expected.startsWith("die ") &&
         exerciseAnswer(expected.slice(4)) === exerciseAnswer(state.values[i]);
-      solutions[i].textContent = state.reveal && !input.readOnly ? "Doğrusu · " + expected :
+      solutions[i].textContent = state.reveal && !locked ? "Doğrusu · " + expected :
         missingArticle ? "Çoğulu artikeliyle yaz." : "";
     }
   }
   for (const [i, part] of task.fields.entries()) {
-    const label = document.createElement("label");
-    const group = document.createElement("div");
-    group.className = "exercise-field";
-    label.textContent = part.label;
-    const input = document.createElement(task.options ? "select" : task.multiline ? "textarea" : "input");
+    const group = el("div", undefined, "exercise-field");
+    let input;
     if (task.options) {
-      input.add(new Option("Bir cevap seç", ""));
-      for (const option of task.options) input.add(new Option(option, option));
+      input = answerChoices(task, state, i, editField);
+    } else {
+      const label = el("label", part.label);
+      input = el(task.multiline ? "textarea" : "input");
+      if (task.multiline) input.rows = 2;
+      input.id = "task-input-" + i;
+      label.htmlFor = input.id;
+      input.lang = "de";
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.value = state.values[i];
+      input.addEventListener("input", () => editField(i, input.value));
+      input.addEventListener("keydown", event => {
+        if (event.key === "Enter" && !task.multiline && !event.isComposing && !check.hidden) {
+          event.preventDefault();
+          check.click();
+        }
+      });
+      group.append(label);
     }
-    if (task.multiline) input.rows = 2;
-    input.id = "task-input-" + i;
-    label.htmlFor = input.id;
-    input.lang = "de";
-    input.autocomplete = "off";
-    input.spellcheck = false;
-    input.value = state.values[i];
-    input.addEventListener("input", () => {
-      state.values[i] = input.value;
-      state.marks[i] = "";
-      updateFeedback();
-    });
-    input.addEventListener("keydown", event => {
-      if (event.key === "Enter" && !task.options && !task.multiline && !event.isComposing && !check.hidden) {
-        event.preventDefault();
-        check.click();
-      }
-    });
     const answer = document.createElement("small");
     answer.id = "task-solution-" + i;
     input.setAttribute("aria-describedby", answer.id);
     inputs.push(input);
     solutions.push(answer);
-    group.append(label, input, answer);
+    group.append(input, answer);
     response.append(group);
   }
   const check = exerciseButton("Kontrol et", () => {
@@ -262,14 +301,14 @@ function renderClosedTask(task, state) {
       renderListening(task, state);
     }
     updateFeedback();
-    const first = inputs.find(input => input.dataset.mark === "wrong") || inputs.find(input => !input.readOnly);
-    if (first) first.focus();
+    const first = inputs.find(input => input.dataset.mark === "wrong") || inputs.find(input => input.dataset.mark !== "correct");
+    if (first) focusField(first);
     else get("task-next").focus();
   }, true);
   const retry = exerciseButton("Yeniden çöz", () => {
     activeSet.drafts.delete(task);
     renderExercise();
-    get("task-response").querySelector("input, textarea, select").focus();
+    get("task-response").querySelector("input, textarea").focus();
   });
   const reveal = exerciseButton("Cevapları göster", () => {
     state.reveal = !state.reveal;
