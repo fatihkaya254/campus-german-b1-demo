@@ -205,7 +205,9 @@ function checkLearnAnswer(value, skipped = false) {
   }
   saveLearning();
   renderLearning();
-  get("word-actions").querySelector("button").focus();
+  if (document.activeElement !== get("learn-answer")) {
+    get("word-actions").querySelector("button").focus({preventScroll: true});
+  }
 }
 
 function nextLearnQuestion() {
@@ -227,10 +229,67 @@ function learnParagraph(parent, text, lang) {
   parent.append(p);
 }
 
+function renderWrittenAnswer(response, actions, round, result, label) {
+  let input = get("learn-answer");
+  if (!input) {
+    input = document.createElement("input");
+    input.id = "learn-answer";
+    input.lang = "de";
+    input.autocomplete = "off";
+    input.autocapitalize = "none";
+    input.spellcheck = false;
+    input.enterKeyHint = "next";
+    response.replaceChildren(input);
+  }
+  input.setAttribute("aria-label", label);
+  input.setAttribute("aria-readonly", String(!!result));
+  const value = result ? result.value : round.draft;
+  if (input.value !== value) input.value = value;
+  if (result) input.dataset.result = result.correct ? "correct" : "wrong";
+  else delete input.dataset.result;
+
+  const check = result ? null : exerciseButton("Kontrol et", () => checkLearnAnswer(input.value), true);
+  if (check) {
+    check.disabled = !input.value.trim();
+    actions.append(check);
+  }
+
+  // Native readonly dismisses the software keyboard. Keep the submitted value
+  // locked while the same focused input carries the learner to the next word.
+  input.onbeforeinput = event => { if (round.feedback) event.preventDefault(); };
+  input.oninput = () => {
+    if (round.feedback) {
+      input.value = round.feedback.value;
+      return;
+    }
+    round.draft = input.value;
+    check.disabled = !input.value.trim();
+    saveLearning();
+  };
+  input.onkeydown = event => {
+    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    if (round.feedback) nextLearnQuestion();
+    else checkLearnAnswer(input.value);
+  };
+}
+
 function renderLearning(moveFocus = false) {
   const round = learnState.round;
   const response = get("word-response"), feedback = get("word-feedback"), actions = get("word-actions");
-  for (const node of [response, feedback, actions]) node.replaceChildren();
+  const word = learnById.get(round?.queue[0]);
+  const result = round?.feedback;
+  const written = word && (result ? result.written : round.recognized.includes(word.id));
+  if (!written) response.replaceChildren();
+  feedback.replaceChildren();
+  actions.replaceChildren();
+  // Let a tap activate the button without taking focus away from the editor.
+  actions.onpointerdown = event => {
+    if (written && event.button === 0 && document.activeElement === get("learn-answer") && event.target.closest("button")) {
+      event.preventDefault();
+    }
+  };
   response.className = "";
   const prompt = get("word-prompt"), instruction = get("word-instruction");
   const learned = learnWords.filter(knowsWord).length;
@@ -261,9 +320,6 @@ function renderLearning(moveFocus = false) {
     else actions.append(link("Kelime grubu seç", wordPickerPath(learnChapter + 1), "button primary"));
     if (round?.missed.length) actions.append(exerciseButton("Zorlandıklarımı tekrarla (" + round.missed.length + ")", () => beginWordRound(round.missed.slice())));
   } else {
-    const word = learnById.get(round.queue[0]);
-    const result = round.feedback;
-    const written = result ? result.written : round.recognized.includes(word.id);
     get("word-progress").textContent = "Bu tur " + round.completed.length + " / " + round.ids.length + (filteredLearning ? " · Filtreli çalışma" : " · Bilinen " + chapterScore);
     prompt.lang = written ? "tr" : "de";
     prompt.textContent = written ? word.tr : [word.de, word.cue].filter(Boolean).join(" · ");
@@ -271,33 +327,7 @@ function renderLearning(moveFocus = false) {
     instruction.textContent = written ? (article ? "Almancasını artikeliyle yaz." : "Almancasını yaz.") : "Türkçe anlamını seç.";
     if (written && word.cue) instruction.textContent += " Kullanım: " + word.cue;
     if (written) {
-      const input = document.createElement("input");
-      input.id = "learn-answer";
-      input.lang = "de";
-      input.autocomplete = "off";
-      input.autocapitalize = "none";
-      input.spellcheck = false;
-      input.setAttribute("aria-label", instruction.textContent);
-      input.value = result ? result.value : round.draft;
-      input.readOnly = !!result;
-      response.append(input);
-      if (result) input.dataset.result = result.correct ? "correct" : "wrong";
-      else {
-        const check = exerciseButton("Kontrol et", () => checkLearnAnswer(input.value), true);
-        check.disabled = !input.value.trim();
-        input.addEventListener("input", () => {
-          round.draft = input.value;
-          check.disabled = !input.value.trim();
-          saveLearning();
-        });
-        input.addEventListener("keydown", event => {
-          if (event.key === "Enter" && !event.isComposing) {
-            event.preventDefault();
-            check.click();
-          }
-        });
-        actions.append(check);
-      }
+      renderWrittenAnswer(response, actions, round, result, instruction.textContent);
     } else {
       response.className = "word-options";
       for (const option of round.choices) {
@@ -318,5 +348,8 @@ function renderLearning(moveFocus = false) {
       actions.append(exerciseButton(round.queue.length === 1 && round.completed.includes(word.id) ? "Tur özetini gör" : "Devam et", nextLearnQuestion, true));
     } else actions.append(exerciseButton("Bilmiyorum", () => checkLearnAnswer("", true)));
   }
-  if (moveFocus) (get("learn-answer") || prompt).focus();
+  if (moveFocus) {
+    const target = get("learn-answer") || prompt;
+    if (document.activeElement !== target) target.focus({preventScroll: true});
+  }
 }

@@ -210,6 +210,10 @@ td[data-status="empty"] input { border-style: dashed; }
 #word-response [data-result="correct"] { background: #e7eee6; border-color: #75917a; color: #2b5042; }
 #word-response [data-result="wrong"] { background: #fff2ea; border-color: #a95337; }
 #word-feedback p + p { margin-top: 4px; color: var(--muted); }
+#learn-answer { font-size: max(16px, 1em); }
+@media (max-width: 640px) {
+  #word-exercise:has(#learn-answer) #word-feedback { min-block-size: 3lh; }
+}
 #word-response dl { margin: 0; }
 #word-response dt { font-weight: 600; }
 #word-response dd { margin: 0 0 7px; color: var(--muted); }
