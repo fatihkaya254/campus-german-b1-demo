@@ -73,7 +73,7 @@ const practiceAreas = [
   {id:"kelime", title:"Kelime", note:"Anlam, artikel, çoğul ve kelime kullanımı", modules:[
     ["kelime-ogren","Kelime öğren","Önce anlamı seç, sonra Almancasını yaz."],
     ["kelimeyi-kullan","Kelimeyi kullan","Artikeli, çoğulu, edatı veya ayrılabilir öneki tamamla."]]},
-  {id:"gramer", title:"Dilbilgisi", note:"Fiil çekimi, boşluk doldurma ve cümle kurma", modules:[
+  {id:"gramer", title:"Dilbilgisi", note:"Kapitel sırasıyla kurallar ve konu alıştırmaları", modules:[
     ["fiil-tablosu","Fiil çekim tablosu","Bir fiili altı şahısta çekimle ve cevapları birlikte kontrol et."],
     ["cumleyi-tamamla","Cümleyi tamamla","Cümledeki eksik eki, zamiri veya sözcüğü yaz."],
     ["cumleyi-yeniden-kur","Cümleyi yeniden kur","Cümleleri dönüştür, birleştir veya olumsuzlaştır."]]},
@@ -105,8 +105,8 @@ function practiceMenu(areaId) {
   for(const group of area?[area]:practiceAreas){
     const block=el("section",undefined,"exercise-group");
     if(!area)block.append(el("h2",group.title));
+    if(group.id==="gramer")block.append(detailRow("Kapitel’e göre dilbilgisi","Üniteyi ve çalışacağın yapıyı seç.",pathTo("konular",{alan:"Grammatik"})));
     for(const [route,title,desc] of group.modules)block.append(detailRow(title,desc,pathTo(route,{alan:group.id,basla:route==="kelime-ogren"?1:undefined})));
-    if(area?.id==="gramer")block.append(link("Dilbilgisi konularını incele",pathTo("konular",{alan:"Grammatik"}),"text-link"));
     if(area?.id==="iletisim")block.append(link("Redemittel kalıplarını incele",pathTo("konular",{alan:"Redemittel"}),"text-link"));
     menu.append(block);
   }
@@ -128,7 +128,7 @@ function showOverview(root) {
   const areas=section("Ne çalışmak istersin?");areas.classList.add("area-picker");
   for(const group of practiceAreas){
     const target=group.modules.length===1 ? pathTo(group.modules[0][0],{alan:group.id}) : pathTo("moduller",{alan:group.id});
-    const row=detailRow(group.title,group.note,target);
+    const row=detailRow(group.title,group.note,group.id==="gramer"?pathTo("konular",{alan:"Grammatik"}):target);
     row.dataset.area=group.id;row.prepend(areaIcon(group.id));areas.append(row);
   }
   areas.append(link("Tüm alıştırmaları gör","moduller","text-link"));
@@ -144,7 +144,8 @@ function showOverview(root) {
   function updateUnit(n){unitLink.href="#"+pathTo("kapiteller",{c:n});}
   units.append(selector,unitLink);
   const aside=el("aside",undefined,"study-aside");aside.append(units,tools);
-  const difficult=[...courseTopics.values()].map(t=>[t,topicStats(t.tasks).weak]).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const progressTopics=[...[...courseTopics.values()].filter(t=>t.group!=="Grammatik" || !t.chapter), ...grammarLeaves.values()];
+  const difficult=progressTopics.map(t=>[t,topicStats(t.tasks).weak]).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]).slice(0,3);
   if(difficult.length){
     const repeats=section("Tekrar edilecek konular");
     for(const [t,n] of difficult)repeats.append(detailRow(t.title,n+" görev",pathTo("konu",{id:t.id})));
@@ -235,23 +236,79 @@ function topicRow(t) {
   const s=topicStats(t.tasks);
   return detailRow(t.title,s.done+" / "+t.tasks.length+" görev · "+(t.chapter?"Kapitel "+t.chapter:"Genel B1")+(s.weak?" · "+s.weak+" tekrar":""),pathTo("konu",{id:t.id}));
 }
+function grammarTopicRow(topic) {
+  const row=link("",pathTo("konu",{id:topic.id}),"grammar-topic");
+  const name=el("span",topic.title,"grammar-name");
+  const form=el("span",topic.form,"grammar-form");
+  form.lang="de";
+  const progress=topicStats(topic.tasks);
+  row.append(name,form);
+  if(progress.done || progress.weak){
+    const status=progress.weak ? progress.weak+" tekrar" : progress.done+"/"+topic.tasks.length+" tamamlandı";
+    row.append(el("small",status,"grammar-status"));
+  }
+  return row;
+}
+function grammarGroups(chapter, headingLevel) {
+  const groups=el("div",undefined,"grammar-groups");
+  for(const family of familiesByChapter.get(chapter) || []){
+    const group=el("section",undefined,"grammar-family");
+    const list=el("ul");
+    for(const topic of family.topics){
+      const item=el("li");item.append(grammarTopicRow(topic));list.append(item);
+    }
+    group.append(el(headingLevel,family.title),list);groups.append(group);
+  }
+  return groups;
+}
+function grammarTimeline(selected) {
+  const timeline=el("ol",undefined,"grammar-timeline");
+  timeline.setAttribute("aria-label","Kapitel sırasıyla dilbilgisi");
+  for(const [chapter] of familiesByChapter){
+    if(selected && selected!==chapter)continue;
+    const item=el("li",undefined,"grammar-chapter");item.value=chapter;
+    const number=el("span",chapter,"grammar-marker");number.setAttribute("aria-hidden","true");
+    const heading=el("h2");
+    const title=el("span",wordChapters[chapter-1].title);title.lang="de";
+    heading.append(el("span","Kapitel "+chapter,"grammar-unit"),title);
+    item.append(number,heading,grammarGroups(chapter,"h3"));timeline.append(item);
+  }
+  return timeline;
+}
 function showTopics(root,q) {
   const controls=el("div",undefined,"filters"), list=el("div");
   function filter(key,v){if(v)q.set(key,v);else q.delete(key);location.hash=pathTo("konular",Object.fromEntries(q));}
   controls.append(labeledSelect("Ünite",[...chapterChoices(),["0","Genel B1"]],q.get("c")||"",v=>filter("c",v)),
     labeledSelect("Alan",[["","Tüm alanlar"],...courseGroupLabels.map(g=>[g,g])],q.get("alan")||"",v=>filter("alan",v)));
   root.append(controls,list);
+  if(q.get("alan")==="Grammatik")controls.append(link("Genel dilbilgisi alıştırmaları",pathTo("moduller",{alan:"gramer"}),"text-link"));
   for(const g of courseGroupLabels){
     const ts=[...courseTopics.values()].filter(t=>t.group===g&&(!q.get("c")||t.chapter===Number(q.get("c")))&&(!q.get("alan")||g===q.get("alan")));
     if(!ts.length)continue;
+    if(g==="Grammatik"){
+      const chapter=q.get("c");
+      if(chapter!=="0")list.append(grammarTimeline(Number(chapter)));
+      const general=ts.filter(t=>!t.chapter);
+      if(general.length){
+        const block=section("Üniteler arası fiil çekimi");
+        general.forEach(t=>block.append(topicRow(t)));list.append(block);
+      }
+      continue;
+    }
     const block=section(g);ts.forEach(t=>block.append(topicRow(t)));list.append(block);
   }
   if(!list.children.length)list.append(el("p","Bu alan için bu Kapitel’de kayıtlı görev yok."));
 }
 function showTopic(root,topic) {
   const s=topicStats(topic.tasks);
-  root.append(link("Konulara dön",pathTo("konular",{c:topic.chapter})),el("p",(topic.chapter?"Kapitel "+topic.chapter:"Genel B1")+" · "+topic.group),
+  const grammar=topic.group==="Grammatik";
+  root.append(link(grammar&&topic.chapter?"Kapitel "+topic.chapter+" dilbilgisine dön":"Konulara dön",
+    pathTo("konular",{c:topic.chapter,alan:grammar?"Grammatik":undefined}),"text-link"),
+    el("p",(topic.chapter?"Kapitel "+topic.chapter:"Genel B1")+" · "+(topic.family||topic.group)),
     el("p",s.done+" / "+topic.tasks.length+" görev tamamlandı · "+(topic.tasks.some(task=>task.fields)?accuracy(s.right,s.total):"Öz değerlendirme")));
+  if(topic.form){const form=el("p",topic.form,"grammar-detail-form");form.lang="de";root.append(form);}
+  const family=grammarFamilies.find(group=>group.source===topic.id);
+  if(family){const block=section("Alt konular");family.topics.forEach(t=>block.append(grammarTopicRow(t)));root.append(block);}
   if(topic.rule)root.append(el("p",topic.rule,"topic-rule"));
   const actions=el("div",undefined,"actions");
   actions.append(link("Konuyu çalış",pathTo("konu-calismasi",{id:topic.id}),"button primary"));
@@ -285,6 +342,11 @@ function showChapters(root,q) {
     for(const group of courseGroupLabels){
       const topics=ts.filter(t=>t.group===group), tasks=topics.flatMap(t=>t.tasks);
       if(!tasks.length)continue;
+      if(group==="Grammatik"){
+        const grammar=el("section",undefined,"unit-grammar");
+        grammar.append(el("h3","Dilbilgisi"),grammarGroups(n,"h4"));
+        block.append(grammar);continue;
+      }
       block.append(detailRow(group,topicStats(tasks).done+" / "+tasks.length+" görev",pathTo("konular",{c:n,alan:group})));
       if(selected)topics.forEach(t=>block.append(topicRow(t)));
     }
@@ -293,8 +355,8 @@ function showChapters(root,q) {
 }
 function renderPanel(route,q) {
   const root=get("panel-content");root.replaceChildren();
-  const topic=courseTopics.get(q.get("id"));
-  const title=route==="konu"&&topic?topic.title:panelPages[route]||panelPages.ozet;
+  const topic=studyTopic(q.get("id"));
+  const title=route==="konu"&&topic?topic.title:route==="konular"&&q.get("alan")==="Grammatik"?"Dilbilgisi konuları":panelPages[route]||panelPages.ozet;
   get("panel-title").textContent=title;
   const reference=route==="konu"?"konular":route;
   const subnav=get("reference-nav");

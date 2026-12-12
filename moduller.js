@@ -214,7 +214,7 @@ function showRoute(moveFocus) {
   const isFiltered = route === "kelime-turu" && !!readReview("learn.filtered")?.round;
   const learning = route === "kelime-ogren" || isFiltered;
   const practice = route === "fiil-tablosu";
-  const topic = courseTopics.get(q.get("id"));
+  const topic = studyTopic(q.get("id"));
   const scoped = route === "konu-calismasi" && topic;
   const exercise = Object.hasOwn(exerciseModules, route) || !!scoped;
   const modules = route === "moduller";
@@ -277,6 +277,7 @@ for (const verb of verbs) {
   get("verb-list").append(item);
 }
 buildCourseCatalog();
+buildGrammarIndex();
 for (const [route, module] of Object.entries(exerciseModules)) module.route = route;
 migrateLearning();
 buildGrid();

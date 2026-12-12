@@ -337,3 +337,36 @@ body:has(#practice:not([hidden])) main { padding-top:18px; }
   .area-picker .study-row { padding-block:9px; }
   #reference-nav a { font-size:14px; padding:8px; }
 }
+
+.grammar-timeline { list-style:none; padding:0; margin:4px 0 28px; max-width:790px; }
+.grammar-chapter { position:relative; padding:0 0 32px 48px; }
+.grammar-chapter:not(:last-child)::before { content:""; position:absolute; inset:24px auto -4px 15px; width:2px; background:#cbd2e9; }
+.grammar-chapter:last-child { padding-bottom:0; }
+.grammar-marker { position:absolute; left:0; top:1px; display:grid; place-items:center; width:32px; height:32px;
+  background:#e4e9fa; color:#293b79; border:1px solid #bec9ec; border-radius:50%; font-size:14px; font-weight:650; font-variant-numeric:tabular-nums; }
+#panel .grammar-chapter h2 { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin:0; min-height:34px; padding:3px 0 7px; }
+.grammar-unit { font-size:14px; color:var(--pine); letter-spacing:0; }
+.grammar-groups { padding:0 0 0 12px; }
+.grammar-family { margin:15px 0 0; }
+.grammar-family h3,.grammar-family h4 { margin:0 0 3px; color:var(--ink); font-size:15px; font-weight:650; line-height:1.4; }
+.grammar-family ul { margin:0; padding:0 0 0 12px; list-style:none; }
+.grammar-topic { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto; align-items:baseline; column-gap:12px;
+  min-height:42px; padding:9px 5px; border-bottom:1px solid var(--line); text-decoration:none; line-height:1.4; }
+.grammar-topic:hover,.grammar-topic:focus-visible { background:#edf0fa; }
+.grammar-name { color:var(--pine); font-weight:550; }
+.grammar-form,.grammar-status { color:var(--muted); font-size:14px; overflow-wrap:anywhere; }
+.grammar-status { font-variant-numeric:tabular-nums; }
+.grammar-detail-form { font-size:19px; font-weight:600; }
+.unit-grammar { margin:16px 0; }
+.unit-grammar>h3 { margin:0; }
+#panel .filters>.text-link { margin-block:auto; margin-inline-start:auto; }
+@media(max-width:620px){
+  .grammar-chapter { padding-inline-start:35px; }
+  .grammar-marker { width:26px; height:26px; font-size:13px; }
+  .grammar-chapter:not(:last-child)::before { left:12px; }
+  #panel .grammar-chapter h2 { display:grid; gap:1px; padding-top:0; }
+  .grammar-groups { padding:0; }
+  .grammar-family ul { padding-inline-start:7px; }
+  .grammar-topic { grid-template-columns:minmax(0,1fr); gap:1px; }
+  #panel .filters>.text-link { margin:0; }
+}

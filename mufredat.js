@@ -70,8 +70,16 @@ const grammarTopics = grammarReferences.map(ref => {
 const grammarLinks = {
   "n-Deklination": 17, "Geçmişte olay sırası": 19, "Brauchen + zu": 21,
   "Dönüşlü zamirler": 22, "İki parçalı bağlaçlar": 23, "Cümleleri bağla": 23,
-  "Nicht’in yeri": 24, "Anlamı değiştir": 24, "Sıfat ekleri": 25
+  "Nicht ve kein": 24, "Nicht’in yeri": 24, "Anlamı değiştir": 24, "Sıfat ekleri": 25
 };
+
+function addGrammarPrompt(topic, line, hint) {
+  const match = line.match(/\[([^\]]+)\]/u);
+  const task = { topic: topic.title, prompt: line.replace(match[0], "___"),
+    fields: [field("Boşluk", ...match[1].split("|"))], hint };
+  addCourseTask(topic, task, "gram-" + courseId(line));
+  return task;
+}
 
 function buildCourseCatalog() {
   for (const [route, module] of Object.entries(exerciseModules)) {
@@ -91,9 +99,7 @@ function buildCourseCatalog() {
   }
   grammarPrompts.forEach((lines, i) => {
     for (const line of lines) {
-      const match = line.match(/\[([^\]]+)\]/u);
-      const topic = grammarTopics[i];
-      addCourseTask(topic, { topic: topic.title, prompt: line.replace(match[0], "___"), fields: [field("Boşluk", ...match[1].split("|"))], hint: topic.rule }, "gram-" + courseId(line));
+      addGrammarPrompt(grammarTopics[i], line, grammarTopics[i].rule);
     }
   });
   for (const ref of phraseReferences) {
