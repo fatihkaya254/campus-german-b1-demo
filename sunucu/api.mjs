@@ -1,5 +1,4 @@
 const maxBytes = 1800 * 1024;
-const allowedCode = /^[A-Z2-7]{20}$/;
 function reply(status, value) {
   return Response.json(value, {status, headers:{"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff"}});
 }
@@ -23,10 +22,11 @@ async function readLimited(request) {
   });
 }
 
-export async function syncAPI(request, db) {
+export async function syncAPI(request, db, prepareProfiles) {
   if (!["GET","PUT"].includes(request.method)) return reply(405,{});
-  const code = (request.headers.get("authorization") || "").replace(/^Bearer /,"");
-  if (!allowedCode.test(code)) return reply(401,{});
+  const code = /^Bearer ([A-Z2-7]{20})$/.exec(request.headers.get("authorization") || "")?.[1];
+  if (!code) return reply(401,{});
+  if (prepareProfiles) await prepareProfiles();
   const hash = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(code));
   const id = Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
   const profile = await db.prepare("SELECT revision, state FROM profiles WHERE id = ?").bind(id).first();
