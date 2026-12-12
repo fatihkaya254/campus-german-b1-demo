@@ -9,6 +9,7 @@ function savedEntries() {
       if (key.startsWith(reviewStoragePrefix)) values.set(key.slice(reviewStoragePrefix.length), JSON.parse(localStorage.getItem(key)));
     }
   }
+  for (const key of values.keys()) if (key.startsWith("activity:")) values.delete(key);
   return Object.fromEntries([...values].sort(([a],[b])=>a<b?-1:Number(a>b)));
 }
 async function fingerprint(data) {
@@ -61,6 +62,7 @@ async function validateBackup(file) {
   });
   if(backup.format!==backupFormat||backup.version!==1||!Number.isFinite(Date.parse(backup.date))||!objectValue(backup.data)||
     backup.data["course-version"]!==1||backup.checksum!==await fingerprint(backup.data)||!Object.entries(backup.data).every(([k,v])=>validEntry(k,v))) throw Error("Dosyanın sürümü, içeriği veya bütünlük kontrolü geçersiz.");
+  for (const key of Object.keys(backup.data)) if (key.startsWith("activity:")) delete backup.data[key];
   return backup;
 }
 function restoreBackup(backup) {
@@ -85,8 +87,9 @@ window.addEventListener("storage",event=>{
 });
 
 function showBackup(root) {
+  showDevices(root);
   const download=section("İlerlememi indir");
-  download.append(el("p","Kelime işaretlerini, çalışma geçmişini, açık turlarını ve tekrar tarihlerini bir dosyada sakla."));
+  download.append(el("p","Kelime işaretlerini ve kaldığın alıştırmaları dosya olarak indir."));
   const status=el("p");status.setAttribute("role","status");
   download.append(exerciseButton("JSON yedeğini indir",async()=>{
     try {

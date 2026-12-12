@@ -2,10 +2,10 @@
 
 // Bump the release name whenever the application files change.
 const prefix = "campus-b1-" + new URL(self.registration.scope).pathname + "-";
-const cacheName = prefix + "dashboard-20261212-1";
+const cacheName = prefix + "sinav-20261212-1";
 const assets = ["index.html","moduller.css","verben.js","alistirma-verileri.js","tekrar.js","atolyeler.js",
   "alistirmalar.js","kelime-destesi.js","kelime-ogren.js","konu-kaynaklari.js","mufredat.js","ilerleme.js",
-  "panel.js","yedek.js","moduller.js","sesler/arkadas.mp3","sesler/istasyon.mp3","sesler/randevu.mp3"];
+  "panel.js","yedek.js","cihazlar.js","moduller.js","sesler/arkadas.mp3","sesler/istasyon.mp3","sesler/randevu.mp3"];
 const urls = new Set(assets.map(name=>new URL(name,self.registration.scope).href));
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll([...urls].map(url=>new Request(url,{cache:"reload"})))));

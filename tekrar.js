@@ -31,6 +31,7 @@ function saveReview(key, value) {
   if (storageAvailable) {
     try {
       localStorage.setItem(reviewStoragePrefix + key, JSON.stringify(value));
+      window.queueExamSync?.();
     } catch {
       storageAvailable = false;
     }
@@ -53,11 +54,9 @@ function recordReview(id, correct, helped = false) {
   const usedHelp = helped || old.helpDay === day;
   const success = correct && !usedHelp;
   const stage = success ? Math.min((old.stage ?? -1) + 1, reviewIntervals.length - 1) : -1;
-  const delayed = Number.isInteger(old.lastDay) && day - old.lastDay >= 7;
   saveReview(id, {
     lastDay: day, due: day + (reviewIntervals[stage] || 1), stage,
-    correct, usedHelp, delayedCount: (old.delayedCount || 0) + Number(delayed),
-    delayedCorrect: (old.delayedCorrect || 0) + Number(delayed && success)
+    correct, usedHelp
   });
 }
 
@@ -156,17 +155,5 @@ function finishDailyCard(id) {
   if (batch?.day === studyDay() && !batch.completed.includes(id)) {
     saveReview("batch", { ...batch, completed: [...batch.completed, id] });
   }
-}
-
-function showRetention() {
-  let total = 0, correct = 0;
-  for (const task of dailySession.catalog) {
-    const record = task.lexId ? wordProgress(task.lexId) : readReview(task.fields[0].reviewId);
-    total += record?.delayedCount || 0;
-    correct += record?.delayedCorrect || 0;
-  }
-  get("task-feedback").textContent = total
-    ? "En az 7 gün sonra, ilk denemede yardımsız doğru: " + correct + " / " + total + "."
-    : "En az 7 gün arayla yaptığın ilk tekrar burada görünecek (0 / 0).";
 }
 

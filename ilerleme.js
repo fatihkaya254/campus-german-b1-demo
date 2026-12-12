@@ -1,20 +1,13 @@
 "use strict";
 
 const levels = ["Çalışılmadı", "Tanıyorum", "Yazabiliyorum", "Kalıcı hatırladım"];
-const newAttempt = () => crypto.randomUUID();
+const newAttempt = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
 const wordProgress = id => readReview("word:" + id) || {};
 const taskProgress = id => readReview("task:" + id) || {};
 const courseGroupLabels = ["Kelime kullanımı", "Grammatik", "Redemittel", "Beceri"];
 
 function effectiveWordDue(record) {
   return Math.min(record.due ?? Infinity, record.manualDue ?? Infinity);
-}
-
-function dailyActivity(update) {
-  const key = "activity:" + studyDay();
-  const day = readReview(key) || { words: {}, completed: {}, answers: {}, self: {} };
-  update(day);
-  saveReview(key, day);
 }
 
 function markWord(id, mark) {
@@ -40,10 +33,6 @@ function logWord(id, attempt, written, correct, helped = false, value = "") {
   const clean = correct && !helped;
   if (first) {
     w.first[phase] = clean;
-    if (written && !Object.hasOwn(w.first,"recognize") && Number.isInteger(w.before) && day-w.before>=7) {
-      w.delayedCount = (w.delayedCount || 0) + 1;
-      w.delayedCorrect = (w.delayedCorrect || 0) + Number(clean && !w.missed);
-    }
   }
   if (!clean) {
     w.missed = true;
@@ -62,12 +51,6 @@ function logWord(id, attempt, written, correct, helped = false, value = "") {
   } else if (!written) w.level = Math.max(w.level || 0, 1);
   w.lastSeen = day;
   saveReview("word:" + id, w);
-  dailyActivity(activity => {
-    activity.words[id] = true;
-    if (first) activity.answers[attempt + "/" + id + "/" + phase] = {
-      correct: w.first[phase], helped, value, type: phase, id
-    };
-  });
 }
 
 function trackPart(task, i, correct, helped, attempt, value) {
@@ -89,20 +72,11 @@ function trackPart(task, i, correct, helped, attempt, value) {
   }
   t.solved ??= {};
   t.attemptSolved ??= {};
-  const previouslySolved = Object.hasOwn(t.attemptSolved, i);
   if (correct) { t.solved[i] = true; t.attemptSolved[i] = true; }
   const done = Object.keys(t.solved).length === task.fields.length;
-  const newlyDone = (done && !t.done) || (!previouslySolved && correct && Object.keys(t.attemptSolved).length === task.fields.length);
   t.done = done;
   t.weak = Object.values(t.weakParts || {}).includes(true);
   saveReview("task:" + task.id, t);
-  if (first || newlyDone) dailyActivity(activity => {
-    if (task.wordId) activity.words[task.wordId] = true;
-    if (first) activity.answers[attempt + "/" + task.id + "/" + i] = {
-      correct: clean, helped: !!helped, value, type: "task", id: task.id, field: i
-    };
-    if (newlyDone) activity.completed[task.id] = true;
-  });
 }
 
 function trackSelf(task, state) {
@@ -116,10 +90,6 @@ function trackSelf(task, state) {
   record.weak = criteria.some(([, met]) => !met);
   record.self = criteria;
   saveReview("task:" + task.id, record);
-  dailyActivity(day => {
-    day.completed[task.id] = true;
-    day.self[state.attempt] = { task: task.id, criteria };
-  });
 }
 
 function migrateLearning() {

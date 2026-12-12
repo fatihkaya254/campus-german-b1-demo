@@ -1,6 +1,6 @@
 "use strict";
 
-const panelPages = { ozet: "Genel bakış", kelimelerim: "Kelimelerim", konular: "Konular", kapiteller: "Kapitel", yedek: "Yedekleme" };
+const panelPages = { ozet: "Sınava hazırlık", kelimelerim: "Kelimelerim", konular: "Konular", kapiteller: "Kapitel", yedek: "Cihazlar ve yedek" };
 function el(tag, text, cls) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -55,23 +55,6 @@ function topicStats(tasks) {
   }
   return s;
 }
-function periodStats(days) {
-  const s = { days: 0, words: new Set(), tasks: new Set(), right: 0, total: 0, self: [], dates: [], attempts: [] };
-  for (let n = 0; n < days; n++) {
-    const d = readReview("activity:" + (studyDay()-n));
-    if (!d) continue;
-    s.days++;
-    s.dates.push([studyDay()-n, Object.keys(d.words).length,Object.keys(d.completed).length]);
-    Object.keys(d.words).forEach(id => s.words.add(id));
-    Object.keys(d.completed).forEach(id => s.tasks.add(id));
-    const answers = Object.values(d.answers);
-    s.total += answers.length;
-    s.right += answers.filter(a => a.correct ?? a).length;
-    s.attempts.push(...answers);
-    s.self.push(...Object.values(d.self));
-  }
-  return s;
-}
 function resumeItem() {
   const saved = (readReview("resume") || []).find(item=>item.key!=="daily" || readReview("batch")?.day===studyDay());
   if (saved) return saved;
@@ -86,9 +69,8 @@ function currentDueCount() {
   return courseWords.filter(w => effectiveWordDue(wordProgress(w.id)) <= studyDay()).length +
     [...reviewTargets.keys()].filter(id => readReview(id)?.due <= studyDay()).length;
 }
-function showOverview(root, query) {
-  const days = query.get("gun") === "30" ? 30 : 7;
-  const stats = periodStats(days), due = currentDueCount(), resume = resumeItem();
+function showOverview(root) {
+  const due = currentDueCount(), resume = resumeItem();
   const next = section("Çalışmaya devam et");
   next.classList.add("continue-box");
   const nextChapter = wordChapters.findIndex(c => c.words.some(w => { const s=wordProgress(w.id); return s.mark!=="known" && (s.level||0)<2; }));
@@ -96,6 +78,7 @@ function showOverview(root, query) {
   const href = resume?.href.slice(1) || (due ? "bugunku-tekrar" : "kelime-ogren?c=" + ch);
   next.append(el("p", resume?.label || (due ? due + " alanın tekrar günü geldi." : "Kapitel " + ch + " · " + wordChapters[ch-1].title)),
     link(resume ? "Kaldığım yerden devam et" : due ? "Tekrara başla" : "Kelime turuna başla", href, "button primary"));
+  next.append(link("Başka cihazda devam et","yedek"));
   root.append(next);
   const review = section("Tekrar listesi");
   const weak = courseWords.filter(w => wordProgress(w.id).weak);
@@ -104,49 +87,6 @@ function showOverview(root, query) {
   const difficult = [...courseTopics.values()].map(t => [t, topicStats(t.tasks).weak]).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]).slice(0,3);
   for (const [t,n] of difficult) review.append(detailRow(t.title, n + " görevde tekrar", pathTo("konu",{id:t.id})));
   root.append(review);
-  const activity = section("Çalışma geçmişi");
-  activity.append(labeledSelect("Dönem", [[7,"Son 7 gün"],[30,"Son 30 gün"]], days, v => {location.hash=pathTo("ozet",{gun:v});}));
-  const facts = el("dl", undefined, "activity-facts");
-  for (const [name,val] of [["Çalışılan gün",stats.days],["Farklı kelime",stats.words.size],["Tamamlanan görev",stats.tasks.size],["İlk denemede doğru",stats.total ? stats.right+" / "+stats.total : "Henüz denenmedi"]]) {
-    const div=el("div"); div.append(el("dt",name),el("dd",String(val)));facts.append(div);
-  }
-  activity.append(facts);
-  function drill(index,content) {
-    const dd=facts.children[index].querySelector("dd"), btn=el("button",dd.textContent,"metric-button");
-    btn.type="button";btn.setAttribute("aria-expanded","false");
-    const detail=el("div",undefined,"metric-detail");detail.hidden=true;
-    btn.addEventListener("click",()=>{detail.hidden=!detail.hidden;btn.setAttribute("aria-expanded",String(!detail.hidden));if(!detail.hidden){detail.replaceChildren();content(detail);}});
-    dd.replaceChildren(btn);activity.append(detail);
-  }
-  if(stats.days)drill(0,box=>{for(const [date,words,tasks] of stats.dates)box.append(el("p",new Date(date*86400000).toLocaleDateString("tr-TR",{timeZone:"UTC"})+" · "+words+" kelime · "+tasks+" görev"));});
-  if(stats.words.size){
-    const dd=facts.children[1].querySelector("dd");dd.replaceChildren(link(String(stats.words.size),pathTo("kelimelerim",{gun:days})));
-  }
-  if(stats.total)drill(3,box=>{
-    for(const a of stats.attempts){
-      const name=a.type==="task"?courseTasks.get(a.id)?.prompt:wordsById.get(a.id)?.de;
-      if(name)box.append(el("p",name+" · "+(a.correct?"Doğru":a.helped?"Yardımlı":"Tekrar")+" · "+(a.value||"Cevap verilmedi")));
-    }
-  });
-  if (stats.words.size) activity.append(link("Bu dönemde çalıştığım kelimeler",pathTo("kelimelerim",{gun:days})));
-  if (stats.tasks.size) {
-    drill(2,details=>{
-      for (const id of stats.tasks) {
-        const t=courseTasks.get(id);
-        if(t) details.append(detailRow(t.prompt,courseTopics.get(t.unitTopic).title,pathTo("konu",{id:t.unitTopic})));
-      }
-    });
-  }
-  if (stats.self.length) {
-    const list=el("details"); list.append(el("summary","Öz değerlendirmelerim"));
-    const scores=new Map();
-    for(const entry of stats.self) for(const [name,met] of entry.criteria){
-      const pair=scores.get(name)||[0,0];pair[0]+=Number(met);pair[1]++;scores.set(name,pair);
-    }
-    for(const [name,[n,total]] of scores) list.append(el("p",name+" · "+n+" / "+total));
-    activity.append(list);
-  }
-  root.append(activity);
   const chapters=section("Kapitel ilerlemem");
   for (const [i,c] of wordChapters.entries()) {
     const count=c.words.filter(w=>(wordProgress(w.id).level||0)>=2).length;
@@ -177,13 +117,11 @@ function showWords(root, q) {
     labeledSelect("Kendi işaretim",[["","Tüm işaretler"],...Object.entries(selfLabels)],q.get("isaret")||"",v=>apply("isaret",v)),
     labeledSelect("Alıştırma sonucu",[["","Tüm sonuçlar"],["weak","Zorlandıklarım"],...levels.map((x,i)=>[String(i),x])],q.get("durum")||"",v=>apply("durum",v)));
   search.addEventListener("input",()=>apply("ara",search.value));
-  const recent=q.has("gun") ? periodStats(q.get("gun")==="30"?30:7).words : null;
-  if(recent) controls.append(link("Dönem filtresini kaldır","kelimelerim"));
   function draw() {
     const text=cleanSearch(q.get("ara")||"");
     const rows=courseWords.filter(w=>{
       const s=wordProgress(w.id), mode=q.get("durum");
-      return (!q.get("c")||w.chapter===Number(q.get("c"))) && (!recent||recent.has(w.id)) &&
+      return (!q.get("c")||w.chapter===Number(q.get("c"))) &&
         (!q.get("isaret")||(s.mark||"none")===q.get("isaret")) &&
         (!mode||(mode==="weak"?s.weak:String(s.level||0)===mode)) &&
         (!text||cleanSearch(w.de+" "+w.tr).includes(text));

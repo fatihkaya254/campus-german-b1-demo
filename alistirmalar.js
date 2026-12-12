@@ -92,10 +92,7 @@ function renderSetResult() {
   get("task-prompt").textContent = "Set özeti";
   get("task-detail").textContent = count + " / " + order.length + " görev tamamlandı.";
   if (unfinished >= 0) get("task-actions").append(exerciseButton("Eksiklere dön", () => changeQuestion(unfinished), true));
-  if (activeModule.daily) {
-    showRetention();
-    return;
-  }
+  if (activeModule.daily) return;
   get("task-actions").append(exerciseButton("Seti yeniden çöz", () => {
     chooseExerciseSet(true);
     get("task-prompt").focus();

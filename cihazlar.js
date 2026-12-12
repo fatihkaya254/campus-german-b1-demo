@@ -1,0 +1,199 @@
+"use strict";
+
+const pairingKey = "campus-b1.pair.v1";
+const apiPath = "/api/progress";
+const staticEdition = location.protocol === "file:" || location.hostname === "fatihkaya254.github.io";
+let syncJob, syncTimer, conflict = false;
+function pairInfo() {
+  try {return JSON.parse(localStorage.getItem(pairingKey));} catch {return null;}
+}
+function setSyncMessage(message) {
+  const box=document.getElementById("sync-state");
+  box.hidden=!message;
+  box.textContent=message;
+}
+function savePair(info) {
+  localStorage.setItem(pairingKey,JSON.stringify(info));
+}
+function sameProgress(a,b) {
+  if(a===b)return true;
+  if(!a||!b||typeof a!=="object"||typeof b!=="object"||Array.isArray(a)!==Array.isArray(b))return false;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length && keys.every(k=>Object.hasOwn(b,k)&&sameProgress(a[k],b[k]));
+}
+async function requestProgress(code, payload) {
+  const options={cache:"no-store",headers:{Authorization:"Bearer "+code},signal:AbortSignal.timeout(12000)};
+  if(payload) {
+    options.method="PUT";
+    options.headers["Content-Type"]="application/json";
+    options.body=JSON.stringify(payload);
+  }
+  const response=await fetch(apiPath,options);
+  if(response.status===401)throw Error("Devam kodunu kontrol et.");
+  if(response.status===409)return null;
+  if(!response.ok || !response.headers.get("content-type")?.includes("application/json"))throw Error("Sınav sunucusuna ulaşılamadı.");
+  if (response.status===200) return response.json();
+}
+function loadSnapshot(data) {
+  // Stage all entries before moving the active pointer.
+  const next="campus-b1.import."+newAttempt()+".";
+  const old=reviewStoragePrefix;
+  try {
+    for(const [key,value] of Object.entries(data))localStorage.setItem(next+key,JSON.stringify(value));
+    localStorage.setItem(storagePointer,next);
+  } catch(e) {
+    Object.keys(localStorage).filter(k=>k.startsWith(next)).forEach(k=>localStorage.removeItem(k));
+    throw e;
+  }
+  reviewStoragePrefix=next;
+  reviewMemory.clear();
+  Object.keys(localStorage).filter(k=>k.startsWith(old)).forEach(k=>localStorage.removeItem(k));
+}
+function combineProgress(base,local,remote) {
+  const merged={...remote};
+  for(const key of new Set([...Object.keys(base),...Object.keys(local)])){
+    if(sameProgress(base[key],local[key]))continue;
+    if(!sameProgress(base[key],remote[key])&&!sameProgress(local[key],remote[key]))return null;
+    if(Object.hasOwn(local,key))merged[key]=local[key];else delete merged[key];
+  }
+  return merged;
+}
+function stillPaired(code) {return pairInfo()?.code===code;}
+async function exchange() {
+  const account=pairInfo();
+  if(!account||staticEdition||conflict)return;
+  try {
+    const remote=await requestProgress(account.code);
+    if(!stillPaired(account.code))return;
+    const local=savedEntries();
+    const merged=remote.revision===account.revision ? local : combineProgress(account.base,local,remote.data);
+    if(!merged) {
+      conflict=true;setSyncMessage("İki cihaz aynı alıştırmayı değiştirdi. Cihazlar ve yedek bölümünden devam edeceğin kaydı seç.");
+      if(location.hash==="#yedek")showRoute(false);
+      return;
+    }
+    let revision=remote.revision;
+    if(!sameProgress(merged,remote.data)){
+      const result=await requestProgress(account.code,{revision,data:merged});
+      if(!result){scheduleSync(300);return;}
+      revision=result.revision;
+    }
+    if(!stillPaired(account.code))return;
+    const current=savedEntries();
+    // Keep edits typed while the upload was in flight.
+    const updated={...merged};
+    for(const key of new Set([...Object.keys(local),...Object.keys(current)])){
+      if(!sameProgress(local[key],current[key])){
+        if(Object.hasOwn(current,key))updated[key]=current[key];else delete updated[key];
+      }
+    }
+    savePair({...account,revision,base:merged});
+    if(!sameProgress(updated,current)){
+      loadSnapshot(updated);
+      location.reload();return;
+    }
+    if(!sameProgress(updated,merged))scheduleSync(250);
+    else setSyncMessage("Cihazların eşitlendi.");
+  } catch {
+    setSyncMessage("Eşitleme bekliyor. Cevapların bu cihazda saklanıyor.");
+  }
+}
+function syncNow() {
+  if(syncJob)return syncJob;
+  const work=async()=>{if(pairInfo())await exchange();};
+  syncJob=(navigator.locks?navigator.locks.request("campus-b1-sync",work):work()).finally(()=>syncJob=null);
+  return syncJob;
+}
+function scheduleSync(delay=650) {
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(syncNow,delay);
+}
+window.queueExamSync=()=>{
+  if(!pairInfo()||conflict)return;
+  setSyncMessage("Kaydediliyor…");scheduleSync();
+};
+async function connectDevice(code) {
+  const remote=await requestProgress(code);
+  if (!remote.revision) {
+    const local=savedEntries();
+    const result=await requestProgress(code,{revision:0,data:local});
+    if(!result)throw Error("Kod başka bir cihazda açıldı. Tekrar bağlan.");
+    savePair({code,revision:result.revision,base:local});
+  } else {
+    loadSnapshot(remote.data);
+    savePair({code,revision:remote.revision,base:remote.data});
+  }
+  location.hash="ozet";location.reload();
+}
+function showDevices(root) {
+  const block=section("Cihazlar arasında devam et");
+  root.append(block);
+  if(staticEdition){
+    block.append(el("p","Bu kopya ilerlemeni yalnızca bu cihazda saklar. Cihazlarını eşitlemek için bilgisayarda ve telefonda sınav sunucusunun adresini aç."));
+    return;
+  }
+  const account=pairInfo();
+  const status=el("p");status.setAttribute("role","status");
+  if(!account) {
+    const form=el("form"), label=el("label","Kişisel devam kodu"), input=el("input");
+    input.type="password";input.required=true;input.autocomplete="off";input.spellcheck=false;input.maxLength=32;label.append(input);
+    const button=el("button","Cihazı bağla","primary");button.type="submit";
+    form.append(label,button);
+    block.append(el("p","Bilgisayarda ve telefonda aynı öğrenci kodunu gir. İlk bağlantıda bu cihazdaki çalışman kaydedilir. Daha önce bağlandıysan koduna ait kayıt açılır."),form,status);
+    form.addEventListener("submit",async e=>{
+      e.preventDefault();
+      const code=input.value.toUpperCase().replace(/[-\s]/g,"");
+      if(!/^[A-Z2-7]{20}$/.test(code)){status.textContent="Dört grup hâlindeki devam kodunu gir.";return;}
+      button.disabled=true;
+      try{await connectDevice(code);}catch(err){status.textContent=err.message;button.disabled=false;}
+    });
+    return;
+  }
+  function action(label,fn){
+    const button=exerciseButton(label,async()=>{
+      button.disabled=true;try{await fn();}catch(err){status.textContent=err.message;}finally{button.disabled=false;}
+    });
+    block.append(button);
+  }
+  if(conflict){
+    block.append(el("p","Aynı alıştırmada iki sürüm var. Seçtiğin kayıt iki cihazda da kullanılacak."));
+    async function resolve(useLocal){
+      const remote=await requestProgress(account.code);
+      if(useLocal){
+        const local=savedEntries();
+        const result=await requestProgress(account.code,{revision:remote.revision,data:local});
+        if(!result)throw Error("Diğer cihaz yeni bir cevap kaydetti. Tekrar seç.");
+        savePair({...account,revision:result.revision,base:local});
+      }else{
+        loadSnapshot(remote.data);savePair({...account,revision:remote.revision,base:remote.data});
+      }
+      conflict=false;location.reload();
+    }
+    action("Bu cihazdaki kaydı kullan",()=>resolve(true));action("Sunucudaki kaydı aç",()=>resolve(false));
+  }else{
+    block.append(el("p","Bu cihaz kişisel koduna bağlı. Diğer cihazda da aynı kodu kullan."));
+    action("Şimdi eşitle",syncNow);
+    action("Bu cihazdan çık",async()=>{
+      await syncNow();
+      const fresh=pairInfo();
+      if(conflict||!fresh||!sameProgress(savedEntries(),fresh.base))throw Error("Son cevaplar henüz eşitlenmedi. Bağlantıyı kontrol et.");
+      loadSnapshot({"course-version":1});localStorage.removeItem(pairingKey);location.reload();
+    });
+  }
+  block.append(status);
+}
+window.addEventListener("online",()=>scheduleSync(0));
+window.addEventListener("focus",()=>scheduleSync(0));
+window.addEventListener("storage",e=>{
+  if(e.key===pairingKey&&JSON.parse(e.oldValue||"null")?.code!==JSON.parse(e.newValue||"null")?.code)location.reload();
+});
+if(!staticEdition){
+  window.addEventListener("load",()=>scheduleSync(0));
+  document.addEventListener("visibilitychange",()=>{if(pairInfo())scheduleSync(0);});
+  setInterval(()=>{if(!document.hidden&&pairInfo())syncNow();},10000);
+}
+try {
+  for (const key of Object.keys(localStorage)) {
+    if((key.startsWith(legacyPrefix)||key.startsWith("campus-b1.import.")) && key.includes(".activity:"))localStorage.removeItem(key);
+  }
+} catch { /* The unpaired exercises can still run in session memory. */ }
