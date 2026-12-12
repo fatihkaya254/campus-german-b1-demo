@@ -1,0 +1,152 @@
+"use strict";
+
+const examLate = [
+  {
+    chapter: 7,
+    grammar: [
+      ["Grammatik-7-1nu56el",
+        "Das Brot ist von acht bis neun im Ofen. Genau in dieser Stunde deckt Can die Tische. Can deckt die Tische, [während] das Brot im Ofen ist.",
+        "İki iş aynı saat içinde sürüyor. Während bu örtüşmeyi gösterir. Bevor veya nachdem seçilirse işler farklı zamanlara yerleşir.",
+        ["bevor", "nachdem", "während"]],
+      ["Grammatik-7-1eb2c66",
+        "Um sechs verließ Elif das Büro. Um sieben kam der Anruf. In ihrem Bericht blickt sie vom Anruf zurück. Als das Telefon klingelte, [hatte Elif das Büro längst verlassen].",
+        "Elif’in çıkışı, geçmişte anlatılan telefon görüşmesinden önce tamamlandı. Verlassen burada haben ile kurulur, hatte ve verlassen birlikte bu sıralamayı anlatır.",
+        ["hatte Elif das Büro längst verlassen", "würde Elif das Büro erst später verlassen", "verließ Elif gerade das Büro"]],
+      ["Grammatik-7-1nu56el",
+        "Der Bademeister prüft das Wasser um sieben. Die ersten Gäste dürfen erst um halb acht ins Becken. Er prüft das Wasser, [bevor] die ersten Gäste ins Becken dürfen.",
+        "Kontrol saat yedide, yüzücülerin giriş izni ise yarım saat sonra. Bevor daha sonra gerçekleşecek olayı başlatır.",
+        ["nachdem", "bevor", "während"]],
+      ["Grammatik-7-1nu56el",
+        "Am Bahnübergang warten wir. Erst wenn die Schranke ganz oben ist, fahren wir los. Ergänze mit bis, nachdem oder seitdem und den Wörtern die Schranke / ganz oben / sein. Wir warten, [bis die Schranke ganz oben ist].",
+        "Bekleyiş bariyerin tamamen kalktığı anda biter. Bis bu sınırı anlatır. Yan cümlenin çekimli fiili ist sona gelir.", null],
+      ["Grammatik-7-1eb2c66",
+        "Paul fand nur noch Fußspuren am Ufer. Baue einen Rückblick mit bereits / verschwinden. Als Paul das Ufer erreichte, [war der Biber bereits verschwunden|war bereits der Biber verschwunden]. (der Biber)",
+        "Kunduz, Paul kıyıya ulaştığında çoktan gitmişti. Verschwinden burada sein ile kurulur. Geçmişteki daha erken olay için war … verschwunden gerekir.", null],
+      ["Grammatik-7-1nu56el",
+        "Früher hatte der Chor keinen Proberaum. Mit der Eröffnung des Kulturhauses begannen die wöchentlichen Proben, die bis heute stattfinden. Ergänze nur das Bindewort. [Seit|Seitdem] das Kulturhaus geöffnet ist, probt der Chor dort jede Woche.",
+        "Kültür merkezinin açılması, hâlâ süren bir alışkanlığın başlangıcıdır. Seit ve seitdem bu cümlede aynı ilişkiyi kurar.", null]
+    ],
+    phrases: [
+      ["miteinander-reden", "Toplantıda iki arkadaşın kimin kaç sandalye taşıdığı konusunda tartışıyor. Sandalyeler yerinde, ama salonun acil çıkışını kapatıyorlar. Önce güvenlik meselesini gündeme getirmek istiyorsun.",
+        ["Wer von euch hat eigentlich mehr Stühle getragen?", "Das Wichtigste ist jetzt, dass der Notausgang frei wird.", "Gut, dann lassen wir die Stühle bis morgen genau so stehen."], 1,
+        "Das Wichtigste ist jetzt dikkati önceliğe çeker. Burada öncelik, sandalyeleri kimin taşıdığını öğrenmek değil, çıkışı açmaktır."],
+      ["miteinander-reden", "Grup sohbetinde bir arkadaşın mesajını silmiş. O kızgın olduğunu sanıyor, sen ise yanlış anlaşılmayı büyütmeden nedenini dinlemek istiyorsun.",
+        ["Können wir kurz in Ruhe darüber sprechen? Vielleicht habe ich dich falsch verstanden.", "Dann lösche ich deine nächste Nachricht eben auch.", "Danke, damit ist schon alles geklärt."], 0,
+        "In Ruhe ve vielleicht görüşmeye açık, suçlayıcı olmayan bir başlangıç yapar. Mesajın niçin silindiği henüz açıklanmış değildir."],
+      ["miteinander-reden", "Bir arkadaşın fikrini eleştirdikten sonra sana hakaret ediyor. Önerin hakkında konuşmaya açıksın ama bu hitabı kabul etmiyorsun.",
+        ["Hast du vielleicht noch ein Beispiel für deinen Vorschlag?", "Stimmt, so kannst du jederzeit mit mir reden.", "Über meinen Vorschlag können wir reden. Aber so möchte ich nicht angesprochen werden."], 2,
+        "Son seçenek fikri tartışmaya açık tutarken üsluba sınır koyar. Yalnızca açıklama istemek, hakarete itirazını iletmez."]
+    ]
+  },
+  {
+    chapter: 8,
+    grammar: [
+      ["Grammatik-8-eiia0d",
+        "Am Automaten kann Bea eine Quittung ausdrucken, aber das ist freiwillig. Sie [braucht keine Quittung auszudrucken].",
+        "Makbuz almak mümkün ama zorunlu değil. Olumsuz brauchen ile ayrılabilen ausdrucken mastarında zu iki parçanın arasına girer.",
+        ["muss eine Quittung ausdrucken", "braucht keine Quittung auszudrucken", "darf keine Quittung ausdrucken"]],
+      ["Grammatik-8-1fn7jtq",
+        "Ich ziehe meinem kleinen Bruder die Stiefel aus. Danach sind meine eigenen dran. Jetzt ziehe ich [mir] die Stiefel aus.",
+        "Çıkarılan nesne die Stiefel, yani Akkusativ zaten dolu. İkinci işlemde çizmeler konuşana ait olduğu için Dativ mir gelir.",
+        ["ihm", "mich", "mir"]],
+      ["Grammatik-8-zbywly",
+        "Für denselben Termin kannst du einen Yoga- oder einen Tanzkurs buchen. Du hast nur einen Gutschein, und er gilt für genau einen Kurs. Du kannst [entweder Yoga oder Tanz] wählen.",
+        "Kupon yalnızca tek kurs için geçerli. Entweder … oder iki seçenekten birini seçtirir. Diğer bağlaç çiftleri ikisini birlikte alır veya ikisini birlikte dışlar.",
+        ["entweder Yoga oder Tanz", "sowohl Yoga als auch Tanz", "weder Yoga noch Tanz"]],
+      ["Grammatik-8-eiia0d",
+        "Die Umkleide ist schon offen. Drücke mit brauchen / nicht / warten aus, dass Warten unnötig ist. Wir [brauchen nicht zu warten].",
+        "Beklemek gerekmiyor. Çekimli brauchen özneyle uyumlu olur, olumsuzluk nicht ve zu’lu mastar onu izler.", null],
+      ["Grammatik-8-1fn7jtq",
+        "Du siehst vor dem Auftritt dein eigenes Spiegelbild an. Ergänze das Pronomen für die Person im Spiegel. Du betrachtest zuerst dein Kostüm und dann [dich] im Spiegel.",
+        "Betrachten doğrudan kimi gördüğünü sorar. İkinci nesne yine özne du olduğu için Akkusativ dönüşlü biçim dich kullanılır.", null],
+      ["Grammatik-8-zbywly",
+        "Am Kiosk sind der Orangensaft und das Wasser ausverkauft. Setze beide Getränke mit einem zweiteiligen Ausdruck in die Lücke. Verwende die Wörter Orangensaft / Wasser in dieser Reihenfolge, ohne Artikel. Leider gibt es [weder Orangensaft noch Wasser].",
+        "İki içecek de tükenmiş. Weder birinci, noch ikinci içeceği aynı olumsuz ifadeye katar.", null]
+    ],
+    phrases: [
+      ["unterwegs-miteinander", "Fizyoterapi salonunun çıkışında kolu askıda olan komşunun montunu giyerken zorlandığını görüyorsun. Kendi montunu çoktan giydin. Önce yardım isteyip istemediğini sor.",
+        ["Könnten Sie mir bitte in den Mantel helfen?", "Danke, ich komme mit meinem Mantel gut allein zurecht.", "Darf ich Ihnen in den Mantel helfen?"], 2,
+        "Darf ich Ihnen … yardım teklif eder ve izin ister. Könnten Sie mir … ise komşudan sana yardım etmesini ister."],
+      ["unterwegs-miteinander", "Kulüpte Lea «Soll ich deine Sporttasche mitnehmen?» diyor. Ağır çantayı senin için taşıması işine gelecek. Teklifi kabul et.",
+        ["Ja, gern. Das wäre wirklich eine Hilfe.", "Nein, danke. Ich möchte sie lieber selbst tragen.", "Soll ich deine Tasche gleich auch mitnehmen?"], 0,
+        "Ja, gern teklifi kabul eder. Das wäre wirklich eine Hilfe çantanın taşınmasının sana yarayacağını açıklar."],
+      ["unterwegs-miteinander", "Kurs çıkışında biri seni arabayla eve bırakmayı öneriyor. Teklif hoşuna gitti ama burada kardeşini bekleyeceksin. Kibarca karşılık ver.",
+        ["Das wäre toll, dann steige ich gleich ein.", "Vielen Dank für das Angebot. Ich warte hier noch auf meinen Bruder.", "Wenn du möchtest, kann ich dich nach Hause fahren."], 1,
+        "Önce teşekkür edip bekleme nedenini söylüyorsun. Böylece yardımı takdir ederken teklifi geri çevirmiş oluyorsun."]
+    ]
+  },
+  {
+    chapter: 9,
+    grammar: [
+      ["Grammatik-9-1qo8g1e",
+        "Noor will eine Collage kleben. Im Materialschrank sind sämtliche Klebstofftuben und Flaschen leer. Dort findet sie [keinen Klebstoff].",
+        "Klebstoff burada belirsiz miktarda bir madde adı ve finden fiilinin Akkusativ nesnesidir. Eril tekil isim için keinen Klebstoff gerekir.",
+        ["nur flüssigen Klebstoff", "keinen Klebstoff", "zwei volle Tuben Klebstoff"]],
+      ["Grammatik-9-w5o07a",
+        "Die Restauratorin zeichnet die Umrisse mit [weicher Kreide] nach. Auf dem Tisch liegt nur Kreide, kein Bleistift.",
+        "Mit Dativ ister. Die Kreide dişildir ve burada önünde artikel yoktur. Dativ bilgisini sıfatın -er eki taşır.",
+        ["weiche Kreide", "weichem Kreide", "weicher Kreide"]],
+      ["Grammatik-9-1qo8g1e",
+        "Jemand hält das Bild für ein Geschenk. Tatsächlich hat Ece es selbst gekauft. Ece hat das Bild [nicht geschenkt bekommen, sondern gekauft].",
+        "Yanlış bilgi, tablonun nasıl edinildiği. Nicht … sondern hediye ile satın alma arasında düzeltme yapar ve doğru bilgiyi ikinci sıraya koyar.",
+        ["nicht geschenkt bekommen, sondern gekauft", "nicht gekauft, sondern geschenkt bekommen", "weder gekauft noch geschenkt bekommen"]],
+      ["Grammatik-9-w5o07a",
+        "An der Wand hängt ein Foto. Ergänze beide Wörter ohne Artikel. Die Fotografin arbeitet gern mit [natürlichem Licht]. (natürlich / das Licht)",
+        "Mit Dativ alır. Nötr Licht önünde artikel bulunmadığı için Dativ ekini sıfat taşır ve natürlichem olur.", null],
+      ["Grammatik-9-1qo8g1e",
+        "Jule zeichnet heute im Garten. Ihr Bruder behauptet, sie zeichne im Keller. Berichtige nur den Ort. Verwende alle drei Wörter. Jule zeichnet heute [nicht im Keller], sondern im Garten. (im / Keller / nicht)",
+        "Eylem gerçekleşiyor. Düzeltilen yer im Keller olduğu için nicht doğrudan bu yer grubunun önünde durur.", null],
+      ["Grammatik-9-w5o07a",
+        "Das Atelier sucht Ergänzungen für eine Ausstellung. Welche Werke zeigt ihr? Ergänze das Adjektiv und das Nomen im Plural. Wir zeigen unsere [neuen Skulpturen]. (neu / die Skulptur)",
+        "Unsere çoğul Akkusativ bilgisini taşıyor. Sıfat -en alır, Skulptur adının çoğulu Skulpturen olur.", null]
+    ],
+    phrases: [
+      ["nach-dem-besuch", "Arkadaşın bir kısa film için «ganz gut» dedi. Sen finalden çok etkilendin, hatta aynı akşam tekrar izledin. Kendi değerlendirmende bu güçlü etkiyi belirt.",
+        ["Das Ende war ganz in Ordnung, mehr aber auch nicht.", "Das Ende hat mich wirklich begeistert. Ich habe es mir gleich noch einmal angesehen.", "Wie lange dauert der Film eigentlich?"], 1,
+        "Wirklich begeistert güçlü bir olumlu değerlendirmedir. Filmi tekrar izlemek, bu değerlendirmenin somut dayanağıdır."],
+      ["nach-dem-besuch", "Arkadaşın «Die Bilder sind alle furchtbar, oder?» diye soruyor. Renkleri yer yer fazla parlak buldun ama resimlerin tamamı hakkında böyle sert konuşmak istemiyorsun.",
+        ["So schlimm fand ich sie nicht. Einige Farben waren mir etwas zu kräftig.", "Genau, kein einziges Bild ist gelungen.", "Ich fand jedes Bild wunderschön, gerade wegen der Farben."], 0,
+        "So schlimm fand ich sie nicht yargıyı yumuşatır. Einige ve etwas ile eleştiriyi belli renklerle sınırlandırırsın."],
+      ["nach-dem-besuch", "Tiyatro çıkışında bir arkadaşın oyuncuları harika bulduğunu söyledi. Sen oyunda yalnızca başlangıcı güçlü buldun, sonra ilgini kaybettin. Kendi izlenimini dürüstçe anlat.",
+        ["Die Aufführung hat mich von der ersten bis zur letzten Minute gefesselt.", "Schon die erste Szene fand ich völlig uninteressant.", "Der Anfang hat mir gut gefallen. Später fand ich das Stück eher langweilig."], 2,
+        "Der Anfang ve später değerlendirmeyi iki bölüme ayırır. Eher langweilig sonrasıyla ilgili çekinceni ölçülü biçimde dile getirir."]
+    ]
+  },
+  {
+    chapter: 10,
+    grammar: [
+      ["Grammatik-10-avfxo7",
+        "Heute verteilt das Jugendteam die Frühstückspakete. Im Aushang sollen die Pakete am Satzanfang stehen. Die Frühstückspakete [werden heute vom Jugendteam verteilt].",
+        "Dağıtılan paketler yeni çoğul özne olur. Şimdiki zamanda werden ile Partizip II kullanılır. Vom Jugendteam işi kimin yaptığını belirtir.",
+        ["verteilen heute das Jugendteam", "werden heute vom Jugendteam verteilt", "haben heute das Jugendteam verteilt"]],
+      ["Grammatik-10-1tc1gt6",
+        "Die neuen Klingeln sind heute montiert worden. Im Protokoll steht derselbe Vorgang im Präteritum. Die neuen Klingeln [wurden heute montiert].",
+        "İş birden fazla zile yapılmış. Edilgen Präteritum’da çoğul özne wurden alır. Montiert Partizip II olarak sonda kalır.",
+        ["werden heute montiert", "sind heute montiert worden", "wurden heute montiert"]],
+      ["Grammatik-10-r1yun3",
+        "Die Abstimmung ist geheim. Die Wahlordnung schreibt vor, dass alle Stimmzettel in verschlossenen Umschlägen ankommen. Die Stimmzettel [müssen in verschlossenen Umschlägen abgegeben werden].",
+        "Seçim kuralı yükümlülük bildirir ve oy pusulaları işi yapan kişi değildir. Bu yüzden müssen ile abgegeben werden birlikte kullanılır.",
+        ["müssen in verschlossenen Umschlägen abgegeben werden", "dürfen auch ohne Umschlag abgegeben werden", "müssen die verschlossenen Umschläge abgeben"]],
+      ["Grammatik-10-avfxo7",
+        "Die Stadt vergibt zwei Stipendien. Formuliere den Satz so um, dass die Stipendien an erster Stelle stehen. Behalte das Präsens bei und nenne auch die Stadt. Zwei Stipendien [werden von der Stadt vergeben].",
+        "İki burs önceki cümlede Akkusativ nesneydi. Yeni cümlede çoğul özne oldukları için werden gerekir. Die Stadt, von der Stadt biçimiyle işi yapanı gösterir.", null],
+      ["Grammatik-10-1tc1gt6",
+        "Jemand hat die defekte Lampe ausgetauscht. Berichte über denselben Vorgang im Perfekt, ohne die Person zu nennen. Die defekte Lampe [ist ausgetauscht worden].",
+        "Gerçekleştirilen değişimi edilgen Perfekt ile bildirirken sein, Partizip II ve worden gerekir. Ist ausgetauscht tek başına lambanın sonraki durumunu anlatır.", null],
+      ["Grammatik-10-r1yun3",
+        "Die Helfer dürfen Fotos nur mit Zustimmung veröffentlichen. Behalte die Erlaubnis und ihre Bedingung bei. Beginne mit den Fotos. Fotos [dürfen nur mit Zustimmung veröffentlicht werden]. (nur mit Zustimmung / veröffentlichen)",
+        "İzin dürfen ile aktarılır. Artık fotoğraflar özne olduğu için fiil grubu veröffentlicht werden olur. Nur mit Zustimmung iznin koşulunu korur.", null]
+    ],
+    phrases: [
+      ["vor-der-kursgruppe", "Mahalle mutfağı hakkında sunuma başlıyorsun. Kapak slaytında yalnızca adın yazıyor. Dinleyicilere önce konuyu ve hangi soruyu ele alacağını bildir.",
+        ["Danke für eure Fragen zur Nachbarschaftsküche. Damit sind wir am Ende.", "Wie ihr eben in der Kostenübersicht gesehen habt, fehlt noch Geld.", "Ich stelle euch heute unsere Nachbarschaftsküche vor. Wie können neue Helfer mitmachen?"], 2,
+        "Başlangıçta hem girişimi tanıtıyor hem sunumun cevaplayacağı soruyu ortaya koyuyorsun. Henüz soru alınmadı ve bir grafik gösterilmedi."],
+      ["vor-der-kursgruppe", "Sunumda kitap paylaşım dolabının nasıl kurulduğunu bitirdin. Şimdi ikinci slayttaki çizelgeden haftalık bakım sırasını anlatacaksın. Geçişi yap.",
+        ["So viel zum Aufbau. Als Nächstes zeige ich euch, wer jede Woche nach dem Schrank schaut.", "Mein Name ist Derya. Ich möchte euch zuerst den Namen meines Projekts verraten.", "Das war mein letzter Punkt. Schreibt mir, wenn ihr noch Fragen habt."], 0,
+        "So viel zum Aufbau önceki kısmı kapatır. Als Nächstes ile dinleyicileri bakım sırasına geçirirsin."],
+      ["vor-der-kursgruppe", "Soru bölümünün sonunda son soruyu da yanıtladın. Moderatör sıradaki konuşmacıyı bekliyor. Sunumunu kapatıp sözü geri ver.",
+        ["Welche Fragen habt ihr zum ersten Teil, bevor wir zum zweiten kommen?", "Vielen Dank für eure Aufmerksamkeit. Damit gebe ich das Wort zurück an die Moderation.", "Bevor ich auf eure Fragen eingehe, möchte ich euch noch meine Gliederung zeigen."], 1,
+        "Teşekkürün ardından das Wort zurückgeben konuşma sırasının moderatöre geçtiğini açıkça bildirir."]
+    ]
+  }
+];

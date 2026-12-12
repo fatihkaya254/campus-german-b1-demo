@@ -4,7 +4,7 @@ const verbs = [
   {
     name: "werden", meaning: "olmak, bir hâle gelmek", source: "https://www.verbformen.de/konjugation/werden.htm",
     present: ["werde", "wirst", "wird", "werden", "werdet", "werden"],
-    past: ["wurde/ward", "wurdest/wardest", "wurde/ward", "wurden/warden", "wurdet/wardet", "wurden/warden"],
+    past: ["wurde/ward", "wurdest/wardst/wardest", "wurde/ward", "wurden/warden", "wurdet/wardet", "wurden/warden"],
     perfect: ["bin geworden", "bist geworden", "ist geworden", "sind geworden", "seid geworden", "sind geworden"],
     subjunctive: ["würde", "würdest", "würde", "würden", "würdet", "würden"]
   },
@@ -69,7 +69,7 @@ const verbs = [
     present: ["gehe", "gehst", "geht", "gehen", "geht", "gehen"],
     past: ["ging", "gingst", "ging", "gingen", "gingt", "gingen"],
     perfect: ["bin gegangen", "bist gegangen", "ist gegangen", "sind gegangen", "seid gegangen", "sind gegangen"],
-    subjunctive: ["ginge", "gingest/gingst", "ginge", "gingen", "ginget/gingt", "gingen"]
+    subjunctive: ["ginge", "gingest", "ginge", "gingen", "ginget", "gingen"]
   },
   {
     name: "kommen", meaning: "gelmek", source: "https://www.verbformen.de/konjugation/kommen.htm",
@@ -114,3 +114,9 @@ const verbs = [
     subjunctive: ["dränge ein", "drängest ein/drängst ein", "dränge ein", "drängen ein", "dränget ein/drängt ein", "drängen ein"]
   },
 ];
+
+
+// In these senses an event or action is the subject, in the third person.
+function verbPersonLabel(verb, row) {
+  return row === 5 && !verb.present[0] ? "sie (Plural)" : persons[row];
+}

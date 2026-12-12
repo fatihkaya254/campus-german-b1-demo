@@ -75,8 +75,13 @@ function normalized(value) {
   return value.normalize("NFC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("de");
 }
 
-function updateCount() {
-  get("filled").textContent = draft.values.filter(value => value.trim()).length + " / 24";
+function basicVerbMode() {
+  return get("verb-mode").value === "basic";
+}
+
+function visibleVerbCell(cell) {
+  return Boolean(currentVerb[cell.column][cell.row]) &&
+    (!basicVerbMode() || (cell.row === 2 && cell.column !== "subjunctive"));
 }
 
 function answers(cell) {
@@ -84,10 +89,14 @@ function answers(cell) {
 }
 
 function renderCell(cell, index) {
+  const visible = visibleVerbCell(cell);
+  cell.td.hidden = !visible;
+  cell.input.disabled = !visible;
+  if (!visible) return;
   const status = draft.statuses[index];
   const value = draft.values[index];
   const locked = status === "correct";
-  const hint = draft.revealed && !locked ? answers(cell)[0] : "";
+  const hint = draft.revealed && draft.helped.has(index) && !locked ? answers(cell)[0] : "";
   cell.td.dataset.status = status;
   if (cell.input.value !== value) cell.input.value = value;
   cell.input.readOnly = locked;
@@ -100,12 +109,15 @@ function renderCell(cell, index) {
 }
 
 function updateSummary() {
-  updateCount();
-  const correct = draft.statuses.filter(status => status === "correct").length;
-  const wrong = draft.statuses.filter(status => status === "wrong").length;
-  const empty = draft.values.filter(value => !value.trim()).length;
-  const pending = cells.length - correct - wrong - empty;
-  const complete = correct === cells.length;
+  const visible = cells.map((cell, index) => ({cell, index})).filter(({cell}) => visibleVerbCell(cell));
+  const correct = visible.filter(({index}) => draft.statuses[index] === "correct").length;
+  const wrong = visible.filter(({index}) => draft.statuses[index] === "wrong").length;
+  const empty = visible.filter(({index}) => !draft.values[index].trim()).length;
+  const pending = visible.length - correct - wrong - empty;
+  const complete = correct === visible.length;
+  get("filled").textContent = (visible.length - empty) + " / " + visible.length;
+  get("full-verb").hidden = !basicVerbMode();
+  get("next-verb").hidden = !basicVerbMode();
   const totals = [correct + " doğru", wrong + " yanlış", empty + " boş"];
   if (pending) totals.push(pending + " kontrol bekliyor");
   if (draft.checked) {
@@ -115,12 +127,17 @@ function updateSummary() {
     get("result").textContent = "";
   }
   get("check").hidden = complete;
-  get("check").textContent = draft.checked ? "Tekrar kontrol et" : "Tüm tabloyu kontrol et";
+  get("check").textContent = draft.checked ? "Tekrar kontrol et" : basicVerbMode() ? "Üç biçimi kontrol et" : "Tüm tabloyu kontrol et";
   get("again").hidden = !complete;
   get("reveal").hidden = complete;
 }
 
 function render() {
+  for (const [row, tr] of [...get("grid").rows].entries()) {
+    tr.hidden = !currentVerb.present[row] || (basicVerbMode() && row !== 2);
+    tr.firstElementChild.textContent = verbPersonLabel(currentVerb, row);
+  }
+  get("grid").closest("table").tHead.rows[0].lastElementChild.hidden = basicVerbMode();
   cells.forEach(renderCell);
   updateSummary();
   get("reveal").textContent = draft.revealed ? "Cevapları gizle" : "Cevapları göster";
@@ -135,10 +152,11 @@ function chooseVerb() {
   }
   draft = drafts.get(currentVerb.name);
   get("verb-title").textContent = currentVerb.name;
-  for (const button of get("verb-list").querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", String(button.value === currentVerb.name));
-  }
-  get("meaning").textContent = currentVerb.meaning;
+  filterVerbList();
+  get("meaning").textContent = [currentVerb.meaning, currentVerb.pattern].filter(Boolean).join(" · ");
+  get("verb-instruction").textContent = basicVerbMode()
+    ? "Schreibe die drei Formen für er/sie/es. Nenne im Perfekt das Hilfsverb."
+    : "Ergänze die Verbformen ohne Subjektpronomen. Schreibe im Perfekt das Hilfsverb mit. Verwende im Konjunktiv II die einfache Form.";
   get("modal-note").hidden = !modalVerbs.has(currentVerb.name);
   get("source").href = currentVerb.source;
   render();
@@ -146,6 +164,7 @@ function chooseVerb() {
 
 get("check").addEventListener("click", () => {
   draft.statuses = cells.map((cell, index) => {
+    if (!visibleVerbCell(cell)) return draft.statuses[index];
     const value = normalized(draft.values[index]);
     if (!value) return "empty";
     const correct = answers(cell).includes(value);
@@ -159,7 +178,7 @@ get("check").addEventListener("click", () => {
   });
   draft.checked = true;
   render();
-  const first = cells.find(cell => cell.td.dataset.status === "wrong") || cells.find(cell => !cell.input.readOnly);
+  const first = cells.find(cell => visibleVerbCell(cell) && cell.td.dataset.status === "wrong") || firstEditableCell();
   if (first) {
     first.input.focus();
     first.input.select();
@@ -168,23 +187,34 @@ get("check").addEventListener("click", () => {
   }
 });
 
+function firstEditableCell() {
+  return cells.find(cell => visibleVerbCell(cell) && !cell.input.readOnly);
+}
+
 get("skip-verbs").addEventListener("click", () => {
-  const available = cells.find(cell => !cell.input.readOnly);
+  const available = firstEditableCell();
   (available?.input || get("again")).focus();
 });
 
 get("again").addEventListener("click", () => {
-  saveReview("grid:" + currentVerb.name, null);
-  drafts.delete(currentVerb.name);
-  chooseVerb();
-  cells[0].input.focus();
+  for (const [index, cell] of cells.entries()) {
+    if (!visibleVerbCell(cell)) continue;
+    draft.values[index] = "";
+    draft.statuses[index] = "";
+    draft.helped.delete(index);
+  }
+  draft.checked = false;
+  draft.revealed = false;
+  draft.attempt = newAttempt();
+  render();
+  firstEditableCell()?.input.focus();
 });
 
 get("reveal").addEventListener("click", () => {
   draft.revealed = !draft.revealed;
   if (draft.revealed) {
     cells.forEach((cell, index) => {
-      if (draft.statuses[index] === "correct") return;
+      if (!visibleVerbCell(cell) || draft.statuses[index] === "correct") return;
       draft.helped.add(index);
       exposeReviewAnswer(verbReviewId(currentVerb.name, cell.column, cell.row));
     });
@@ -226,20 +256,21 @@ function showRoute(moveFocus) {
   get("exercises").hidden = !exercise;
   if (panel) renderPanel(route, q);
   if (modules) practiceMenu(q.get("alan"));
-  if (learning) {
-    const chapter = Number(q.get("c"));
-    if (chapter >= 1 && chapter <= 10) saveReview("learn.chapter", chapter - 1);
-    openWordLearning(isFiltered);
-    if(!isFiltered && q.get("basla")==="1"){
-      q.delete("basla");history.replaceState(null,"","#"+pathTo(route,Object.fromEntries(q)));
-      if(!learnState.round?.queue.length)beginWordRound();
-    }
-  }
-  if (practice && verbs.some(v => v.name === q.get("verb"))) {
-    select.value = q.get("verb");
+  if (learning) openWordLearning(isFiltered, q);
+  if (practice) {
+    get("verb-mode").value = q.get("mode") === "basic" ? "basic" : "all";
+    if (verbs.some(verb => verb.name === q.get("verb"))) select.value = q.get("verb");
+    if (basicVerbMode() && !teacherVerbNames.includes(select.value)) select.value = teacherVerbNames[0];
     chooseVerb();
   }
-  if (scoped) openScopedTopic(topic, q.has("zor"));
+  const related = scoped && primaryContrastFor(topic);
+  const contrastLink = get("related-contrast");
+  contrastLink.hidden = !related;
+  if (related) {
+    contrastLink.href = "#" + pathTo("konu-calismasi", { id: related.id, unite: q.get("unite") });
+    contrastLink.textContent = "Karışık çalış · " + related.caption.de;
+  }
+  if (scoped) openScopedTopic(topic, q.has("zor"), topic.group === "Redemittel" && !topic.contrast && q.has("ipucusuz"));
   else if (exercise) openExerciseModule(route);
   const area=practiceAreas.find(g=>g.id===q.get("alan") && g.modules.some(([r])=>r===route));
   const sourceChapter=learning && Number(q.get("unite"));
@@ -249,7 +280,22 @@ function showRoute(moveFocus) {
   for(const back of document.querySelectorAll("#word-learn .back-link,#practice .back-link,#exercises .back-link")){
     back.href="#"+parentRoute;back.textContent=parentLabel;
   }
-  const active=route==="yedek"?"yedek":fromUnit||scoped||isFiltered||["kapiteller","konular","konu","kelimelerim"].includes(route)?"kapiteller":modules||learning||practice||exercise?"moduller":"ozet";
+  if (scoped && q.has("deneme")) {
+    const back = document.querySelector("#exercises .back-link");
+    back.href = "#genel-deneme";
+    back.textContent = "Deneme sonucuna dön";
+  }
+  if (learning && !isFiltered && learnChapter >= 0) {
+    const back = document.querySelector("#word-learn .back-link");
+    if (!get("word-exercise").hidden) {
+      back.href = "#" + wordPickerPath(learnChapter + 1, undefined, fromUnit ? sourceChapter : undefined);
+      back.textContent = "Kelime gruplarına dön";
+    } else if (!fromUnit) {
+      back.href = "#" + wordPickerPath();
+      back.textContent = "Tüm Kapitellere dön";
+    }
+  }
+  const active=route==="yedek"?"yedek":fromUnit||scoped||isFiltered||["kapiteller","konular","konu","kelimelerim"].includes(route)?"kapiteller":modules||learning||practice||exercise||route==="genel-deneme"?"moduller":"ozet";
   for (const a of document.querySelectorAll("#course-nav a,#profile-link")) {
     if (a.hash.slice(1) === active) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
@@ -262,6 +308,52 @@ function showRoute(moveFocus) {
   }
 }
 
+function filterVerbList() {
+  const query = normalized(get("verb-search").value);
+  for (const option of select.options) {
+    const listed = !basicVerbMode() || teacherVerbNames.includes(option.value);
+    option.hidden = !listed;
+    option.disabled = !listed;
+  }
+  for (const button of get("verb-list").querySelectorAll("button")) {
+    const listed = !basicVerbMode() || teacherVerbNames.includes(button.value);
+    button.parentElement.hidden = !listed || !normalized(button.value).includes(query);
+    button.setAttribute("aria-pressed", String(button.value === select.value));
+  }
+}
+
+function verbPath() {
+  const q = new URLSearchParams(location.hash.split("?")[1]);
+  q.set("verb", select.value);
+  if (basicVerbMode()) q.set("mode", "basic");
+  else q.delete("mode");
+  return "#fiil-tablosu?" + q;
+}
+
+function changeVerb() {
+  if (basicVerbMode() && !teacherVerbNames.includes(select.value)) select.value = teacherVerbNames[0];
+  history.replaceState(null, "", verbPath());
+  chooseVerb();
+}
+
+get("verb-mode").addEventListener("change", () => {
+  draft.revealed = false;
+  changeVerb();
+});
+get("full-verb").addEventListener("click", () => {
+  get("verb-mode").value = "all";
+  draft.revealed = false;
+  changeVerb();
+  firstEditableCell()?.input.focus();
+});
+get("next-verb").addEventListener("click", () => {
+  const i = teacherVerbNames.indexOf(select.value);
+  select.value = teacherVerbNames[(i + 1) % teacherVerbNames.length];
+  changeVerb();
+  firstEditableCell()?.input.focus();
+});
+get("verb-search").addEventListener("input", filterVerbList);
+
 for (const verb of verbs) {
   select.add(new Option(verb.name, verb.name));
   const item = document.createElement("li");
@@ -271,25 +363,28 @@ for (const verb of verbs) {
   button.textContent = verb.name;
   button.addEventListener("click", () => {
     select.value = verb.name;
-    chooseVerb();
+    changeVerb();
   });
   item.append(button);
   get("verb-list").append(item);
 }
 buildCourseCatalog();
 buildGrammarIndex();
+indexGrammarReviews();
 for (const [route, module] of Object.entries(exerciseModules)) module.route = route;
 migrateLearning();
+restoreWeakGrammarReviews();
 buildGrid();
 chooseVerb();
-select.addEventListener("change", chooseVerb);
+select.addEventListener("change", changeVerb);
 window.addEventListener("hashchange", () => showRoute(true));
 showRoute(false);
 
 function saveGrid() {
   saveReview("grid:" + currentVerb.name, { ...draft, helped: [...draft.helped] });
-  const pending = draft.values.some(v => v.trim()) && draft.statuses.some(s => s !== "correct");
-  rememberWork("grid:" + currentVerb.name, currentVerb.name + " · Fiil tablosu", "#fiil-tablosu?verb=" + currentVerb.name, pending);
+  const visible = cells.map((cell, index) => ({cell, index})).filter(({cell}) => visibleVerbCell(cell));
+  const pending = visible.some(({index}) => draft.values[index].trim()) && visible.some(({index}) => draft.statuses[index] !== "correct");
+  rememberWork("grid:" + currentVerb.name, currentVerb.name + " · Fiil tablosu", verbPath(), pending);
 }
 get("grid").addEventListener("input", saveGrid);
 for (const id of ["again","check","reveal"]) get(id).addEventListener("click", saveGrid);

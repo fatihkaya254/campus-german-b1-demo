@@ -32,11 +32,23 @@ function validRound(s) {
     typeof r.draft==="string" && (r.feedback===null||objectValue(r.feedback)&&typeof r.feedback.correct==="boolean");
 }
 function validEntry(key,v) {
+  if(key===generalExamKey)return validGeneralExam(v);
   if(key==="course-version")return v===1;
   if(key==="learn.chapter")return Number.isInteger(v)&&v>=0&&v<10;
   if(key==="learn.return")return typeof v==="string"&&v.startsWith("kelimelerim");
+  const group = /^learn\.group\.([0-9])\.(aktif|konu|tani)$/u.exec(key);
+  if(group){
+    if(!validRound(v))return false;
+    const ids=new Set(wordChapters[Number(group[1])].words.filter(w=>w.tag===group[2]).map(w=>w.id));
+    return [...v.mastered,...(v.round?.ids || [])].every(id=>ids.has(id));
+  }
   if(key==="learn.filtered" || /^learn\.v1\.[0-9]$/u.test(key))return validRound(v);
   if(key==="resume")return Array.isArray(v)&&v.every(item=>objectValue(item)&&typeof item.key==="string"&&typeof item.label==="string"&&typeof item.href==="string"&&item.href.startsWith("#"));
+  if(key.startsWith("syntax:")){
+    const topic=studyTopic(key.slice(7));
+    return !!topic && (v===null || objectValue(v) && courseTasks.has(v.source) &&
+      topic.tasks.some(t=>t.id===v.target) && Number.isInteger(v.due));
+  }
   if(key==="batch")return objectValue(v)&&Number.isInteger(v.day)&&strings(v.ids)&&strings(v.completed)&&v.ids.length<=10;
   if(key.startsWith("topic:")) return typeof v==="string";
   if(key.startsWith("grid:"))return v===null || objectValue(v)&&strings(v.values)&&v.values.length===24&&strings(v.statuses)&&v.statuses.length===24&&Array.isArray(v.helped);

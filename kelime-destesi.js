@@ -84,6 +84,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "für + A.",
     "tr": "birine uygun bir seçenek bulunmak",
+    "pattern": "für jemanden (Akkusativ) ist etwas dabei",
     "example": "Im Urlaub am Meer ist für jeden etwas dabei.",
     "id": "01b638038df896"
    },
@@ -231,6 +232,7 @@ const wordChapters = [
     "de": "sich erholen",
     "tag": "aktif",
     "tr": "dinlenip kendine gelmek",
+    "pattern": "sich von etwas (Dativ) erholen",
     "example": "Am Wochenende habe ich mich gut erholt.",
     "id": "49119c2123c827"
    },
@@ -274,6 +276,7 @@ const wordChapters = [
     "de": "zu",
     "tag": "aktif",
     "tr": "mastar yapısında fiilden önce kullanılan sözcük",
+    "pattern": "Lust haben, etwas zu tun",
     "example": "Ich habe keine Lust, lange nach einer Ferienwohnung zu suchen.",
     "id": "4bcf8f463d9c7d"
    },
@@ -317,6 +320,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "in + D.",
     "tr": "içinde bulunmak, dahil olmak",
+    "pattern": "in etwas (Dativ) enthalten sein",
     "example": "Das Frühstück ist im Preis enthalten.",
     "id": "6cf5af27e3fc3c"
    },
@@ -423,6 +427,7 @@ const wordChapters = [
     "de": "da",
     "tag": "aktif",
     "tr": "çünkü, -dığı için",
+    "pattern": "da + Nebensatz (Verb am Ende)",
     "example": "Da Rothenburg so bekannt ist, kommen viele Touristen in die Stadt.",
     "id": "0636e189947992"
    },
@@ -459,6 +464,7 @@ const wordChapters = [
     "de": "liegen",
     "tag": "aktif",
     "tr": "bir sıralamada yer almak",
+    "pattern": "in einer Umfrage vorne liegen",
     "example": "In Umfragen liegen meistens große Städte vorn.",
     "id": "c23c64fde14535"
    },
@@ -466,6 +472,7 @@ const wordChapters = [
     "de": "obwohl",
     "tag": "aktif",
     "tr": "her ne kadar, -mesine rağmen",
+    "pattern": "obwohl + Nebensatz (Verb am Ende)",
     "example": "Obwohl es regnet, gehen wir spazieren.",
     "id": "d308ee8d3f4ee6"
    },
@@ -532,6 +539,7 @@ const wordChapters = [
     "de": "aufbauen",
     "tag": "aktif",
     "tr": "kurmak",
+    "pattern": "etwas aufbauen (ich baue … auf)",
     "example": "Kannst du mir helfen, das Zelt aufzubauen?",
     "id": "15fd1dead6ee16"
    },
@@ -547,6 +555,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "canı isteme, heves",
     "plural": "“Lust” anlamında tekil.",
+    "pattern": "(keinen) Bock auf etwas (Akkusativ) haben",
     "example": "Ich habe heute keinen Bock auf Kochen.",
     "id": "9e258e1086263c"
    },
@@ -562,6 +571,7 @@ const wordChapters = [
     "tag": "tani",
     "tr": "kova (im Eimer sein deyiminde “mahvolmuş olmak”)",
     "plural": "die Eimer",
+    "pattern": "im Eimer sein",
     "example": "Es regnet! Der ganze Ausflug ist im Eimer!",
     "id": "7ed082d2d92945"
    },
@@ -619,6 +629,7 @@ const wordChapters = [
     "de": "festmachen",
     "tag": "aktif",
     "tr": "sabitlemek, sıkıca bağlamak",
+    "pattern": "etwas an etwas (Dativ) festmachen",
     "example": "Mach das Seil bitte am Baum fest.",
     "id": "dddfee8fc9ef92"
    },
@@ -712,6 +723,7 @@ const wordChapters = [
     "de": "begeistert",
     "tag": "aktif",
     "tr": "çok etkilenmiş, coşkulu",
+    "pattern": "von etwas (Dativ) begeistert sein",
     "example": "Meine Kinder waren vom Ausflug begeistert.",
     "id": "b8d9be17af3532"
    },
@@ -749,6 +761,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "zu + D.",
     "tr": "bir şeye karar vermek",
+    "pattern": "sich zu etwas (Dativ) entschließen",
     "example": "Wir haben uns zu einer kürzeren Reise entschlossen.",
     "id": "bfebda37fd36cf"
    },
@@ -763,6 +776,7 @@ const wordChapters = [
     "de": "sich erkälten",
     "tag": "aktif",
     "tr": "soğuk almak",
+    "pattern": "sich erkälten (ich erkälte mich)",
     "example": "Ich habe mich auf der Reise erkältet.",
     "id": "6fd89434ecf9db"
    },
@@ -770,6 +784,7 @@ const wordChapters = [
     "de": "falls",
     "tag": "aktif",
     "tr": "eğer, olur da",
+    "pattern": "falls + Nebensatz (Verb am Ende)",
     "example": "Falls du später kommst, ruf bitte an.",
     "id": "749fea041c04b7"
    },
@@ -784,6 +799,7 @@ const wordChapters = [
     "de": "gegen",
     "tag": "aktif",
     "tr": "saat civarında",
+    "pattern": "gegen + Uhrzeit",
     "example": "Wir treffen uns gegen 8 Uhr, okay?",
     "id": "addddf1a181356"
    },
@@ -891,6 +907,7 @@ const wordChapters = [
     "de": "mitarbeiten",
     "tag": "aktif",
     "tr": "birlikte çalışmak, katkıda bulunmak",
+    "pattern": "an etwas (Dativ) mitarbeiten",
     "example": "Möchtest du bei unserem Projekt mitarbeiten?",
     "id": "f3a210fbcad9bf"
    },
@@ -1026,6 +1043,7 @@ const wordChapters = [
     "de": "begeistert sein",
     "tag": "aktif",
     "tr": "çok beğenmek, hayran kalmak",
+    "pattern": "von etwas (Dativ) begeistert sein",
     "example": "Ich bin von deinem Vorschlag begeistert.",
     "id": "24b30d201802c4"
    },
@@ -1044,6 +1062,7 @@ const wordChapters = [
     "de": "zufrieden sein",
     "tag": "aktif",
     "tr": "memnun olmak",
+    "pattern": "mit etwas (Dativ) zufrieden sein",
     "example": "Mit dem Zimmer sind wir sehr zufrieden.",
     "id": "86e916ab0467a0"
    },
@@ -1051,6 +1070,7 @@ const wordChapters = [
     "de": "genervt sein",
     "tag": "aktif",
     "tr": "bir şeyden bıkmış olmak",
+    "pattern": "von etwas (Dativ) genervt sein",
     "example": "Vom Lärm vor dem Hotel bin ich langsam genervt.",
     "id": "f1ea0e196e6a87"
    },
@@ -1058,6 +1078,7 @@ const wordChapters = [
     "de": "enttäuscht sein",
     "tag": "aktif",
     "tr": "hayal kırıklığına uğramış olmak",
+    "pattern": "von jemandem / etwas (Dativ) enttäuscht sein",
     "example": "Wir sind enttäuscht, weil das Konzert ausfällt.",
     "id": "fc1cfb86d003c0"
    },
@@ -1156,6 +1177,7 @@ const wordChapters = [
     "de": "anschließen",
     "tag": "aktif",
     "tr": "bir cihaza bağlamak",
+    "pattern": "etwas an etwas (Akkusativ) anschließen",
     "example": "Er schließt den Lautsprecher an den Laptop an.",
     "id": "5cbd284b3284a5"
    },
@@ -1170,6 +1192,7 @@ const wordChapters = [
     "de": "bedienen",
     "tag": "aktif",
     "tr": "kullanmak, çalıştırmak",
+    "pattern": "ein Gerät bedienen",
     "example": "Wie bedient man diesen Drucker?",
     "id": "79ed032990583c"
    },
@@ -1177,6 +1200,7 @@ const wordChapters = [
     "de": "einsetzen",
     "tag": "konu",
     "tr": "yerleştirmek, takmak",
+    "pattern": "etwas in etwas (Akkusativ) einsetzen",
     "example": "eine Batterie ins Handy einsetzen",
     "id": "b4eb48beb162e6"
    },
@@ -1198,6 +1222,7 @@ const wordChapters = [
     "de": "schalten",
     "tag": "aktif",
     "tr": "bir ayara almak",
+    "pattern": "ein Gerät stumm schalten",
     "example": "Vor dem Film schalte ich mein Handy stumm.",
     "id": "8aea7ccbe8f2e3"
    },
@@ -1220,6 +1245,7 @@ const wordChapters = [
     "de": "sich anschaffen",
     "tag": "aktif",
     "tr": "kendine satın almak",
+    "pattern": "sich (Dativ) etwas anschaffen",
     "example": "Wir wollen uns einen neuen Kühlschrank anschaffen.",
     "id": "58da5afc1443aa"
    },
@@ -1235,6 +1261,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "soru, üzerinde karar verilecek konu",
     "plural": "die Fragen",
+    "pattern": "vor einer Frage (Dativ) stehen",
     "example": "Wir stehen vor der Frage, ob wir das Gerät ersetzen sollen.",
     "id": "0ee5420720e331"
    },
@@ -1270,12 +1297,14 @@ const wordChapters = [
     "de": "kommen",
     "tag": "konu",
     "tr": "piyasaya çıkmak",
+    "pattern": "auf den Markt kommen",
     "id": "ea57d331a5d1a9"
    },
    {
     "de": "sich lohnen",
     "tag": "aktif",
     "tr": "değmek",
+    "pattern": "es lohnt sich, etwas zu tun",
     "example": "Die Reparatur lohnt sich noch.",
     "id": "2d8f7069715fb1"
    },
@@ -1298,6 +1327,7 @@ const wordChapters = [
     "de": "stehen",
     "tag": "aktif",
     "tr": "karşı karşıya olmak",
+    "pattern": "vor etwas (Dativ) stehen",
     "example": "Wir stehen vor einer schwierigen Frage.",
     "id": "739496d7be0c2b"
    },
@@ -1363,6 +1393,7 @@ const wordChapters = [
     "de": "daher",
     "tag": "aktif",
     "tr": "bu yüzden",
+    "pattern": "daher + Verb + Subjekt",
     "example": "Mein Akku ist leer, daher rufe ich später an.",
     "id": "01ac59179be196"
    },
@@ -1370,6 +1401,7 @@ const wordChapters = [
     "de": "darum",
     "tag": "aktif",
     "tr": "bu yüzden",
+    "pattern": "darum + Verb + Subjekt",
     "example": "Max' Lautsprecher geht nicht, darum lässt er ihn reparieren.",
     "id": "0154a8b502f8e2"
    },
@@ -1377,6 +1409,7 @@ const wordChapters = [
     "de": "deswegen",
     "tag": "aktif",
     "tr": "bu nedenle",
+    "pattern": "deswegen + Verb + Subjekt",
     "example": "Der Zug fällt aus, deswegen nehme ich den Bus.",
     "id": "fbd4ba32d283ad"
    },
@@ -1391,6 +1424,7 @@ const wordChapters = [
     "de": "sodass",
     "tag": "aktif",
     "tr": "öyle ki, bunun sonucunda",
+    "pattern": "sodass + Nebensatz (Verb am Ende)",
     "example": "Der Bildschirm ist kaputt, sodass ich nichts lesen kann.",
     "id": "b54fe283dad088"
    },
@@ -1419,6 +1453,7 @@ const wordChapters = [
     "de": "dabeihaben",
     "tag": "aktif",
     "tr": "yanında bulundurmak",
+    "pattern": "etwas dabeihaben (ich habe … dabei)",
     "example": "Ich habe heute meinen Ausweis dabei.",
     "id": "ecd40410a8e804"
    },
@@ -1506,6 +1541,7 @@ const wordChapters = [
     "de": "verraten",
     "tag": "aktif",
     "tr": "söylemek, açığa vurmak",
+    "pattern": "jemandem (Dativ) etwas verraten",
     "example": "Verrätst du mir dein Rezept?",
     "id": "7c5e8434098470"
    },
@@ -1520,6 +1556,7 @@ const wordChapters = [
     "de": "zurückzahlen",
     "tag": "aktif",
     "tr": "parayı geri ödemek",
+    "pattern": "jemandem (Dativ) etwas zurückzahlen",
     "example": "Ich zahle dir die zehn Euro morgen zurück.",
     "id": "934cc48956d7d4"
    },
@@ -1569,6 +1606,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "bir şey hakkında fikir, zihinsel tasarım",
     "plural": "die Vorstellungen",
+    "pattern": "eine Vorstellung von etwas (Dativ) haben",
     "example": "Hast du eine Vorstellung, wie eine smarte Wohnung aussieht?",
     "id": "43226da4b6095a"
    },
@@ -1649,6 +1687,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "zu + D.",
     "tr": "bir şeyi başka bir şeye dönüştürmek",
+    "pattern": "etwas zu etwas (Dativ) machen",
     "example": "Wir haben die Wohnung zu einem Smart Home gemacht.",
     "id": "ec8e8f6ec64414"
    },
@@ -1742,6 +1781,7 @@ const wordChapters = [
     "de": "kommen",
     "tag": "aktif",
     "tr": "ziyarete gelmek",
+    "pattern": "zu Besuch kommen",
     "example": "Meine Eltern kommen am Sonntag zu Besuch.",
     "id": "0e0771632ca60e"
    },
@@ -1764,6 +1804,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "an + A.",
     "tr": "uyarlamak",
+    "pattern": "etwas an etwas (Akkusativ) anpassen",
     "example": "Ich passe die Schriftgröße an meine Augen an.",
     "id": "2ef2997766c26d"
    },
@@ -1792,6 +1833,7 @@ const wordChapters = [
     "de": "sich leisten",
     "tag": "aktif",
     "tr": "maddi gücü yetmek",
+    "pattern": "sich (Dativ) etwas leisten können",
     "example": "Ein neues Auto kann ich mir im Moment nicht leisten.",
     "id": "150578f71f9f5d"
    },
@@ -1800,6 +1842,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "kaygı, endişe",
     "plural": "die Sorgen",
+    "pattern": "sich (Dativ) Sorgen um jemanden / etwas (Akkusativ) machen",
     "example": "Ich mache mir so viele Sorgen um meine Kinder.",
     "id": "1a5f33a30ca6fd"
    },
@@ -1808,6 +1851,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "+ G.",
     "tr": "rağmen",
+    "pattern": "trotz + Genitiv",
     "example": "Trotz des Regens sind wir spazieren gegangen.",
     "id": "42efa25fcabf36"
    },
@@ -1816,6 +1860,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "+ G.",
     "tr": "yüzünden, nedeniyle",
+    "pattern": "wegen + Genitiv",
     "example": "Wegen des Streiks fährt heute kein Bus.",
     "id": "402ced69ee0908"
    },
@@ -1823,6 +1868,7 @@ const wordChapters = [
     "de": "entsprechen",
     "tag": "aktif",
     "tr": "uymak, karşılamak",
+    "pattern": "jemandem / etwas (Dativ) entsprechen",
     "example": "Das Angebot entspricht meinen Erwartungen.",
     "id": "617db8fddffba0"
    },
@@ -1917,6 +1963,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "auf + A.",
     "tr": "bir izlenim bırakmak",
+    "pattern": "auf jemanden (Akkusativ) wirken",
     "example": "Die Anzeige wirkt auf mich freundlich.",
     "id": "06ce318bb52ab7"
    },
@@ -1967,6 +2014,7 @@ const wordChapters = [
     "de": "ansprechen",
     "tag": "konu",
     "tr": "hitap etmek, duygulara seslenmek",
+    "pattern": "jemanden / etwas (Akkusativ) ansprechen",
     "example": "Werbung spricht sehr oft Gefühle an.",
     "id": "5339282d186eda"
    },
@@ -1995,6 +2043,7 @@ const wordChapters = [
     "de": "dabei",
     "tag": "aktif",
     "tr": "bunu yaparken, bu konuda",
+    "pattern": "jemandem (Dativ) dabei helfen, etwas zu tun",
     "example": "Werbung hilft dabei, dass Kunden bestimmte Produkte kaufen.",
     "id": "d0b8200852f755"
    },
@@ -2010,6 +2059,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "anı, hatıra",
     "plural": "die Erinnerungen",
+    "pattern": "in Erinnerung bleiben",
     "example": "Dieses Fest wird mir lange in Erinnerung bleiben.",
     "id": "0adaae0f69907d"
    },
@@ -2017,6 +2067,7 @@ const wordChapters = [
     "de": "genügen",
     "tag": "aktif",
     "tr": "yeterli olmak",
+    "pattern": "jemandem (Dativ) genügen",
     "example": "Eine kurze Nachricht genügt.",
     "id": "d6916a67cabee5"
    },
@@ -2024,6 +2075,7 @@ const wordChapters = [
     "de": "interessiert",
     "tag": "aktif",
     "tr": "ilgili, meraklı",
+    "pattern": "an etwas (Dativ) interessiert sein",
     "example": "Ich bin an dem Sprachkurs interessiert.",
     "id": "56157805de7f6d"
    },
@@ -2076,6 +2128,7 @@ const wordChapters = [
     "de": "vertrauen",
     "tag": "aktif",
     "tr": "güvenmek",
+    "pattern": "jemandem (Dativ) vertrauen",
     "example": "Ich vertraue meiner Kollegin.",
     "id": "0d16c70ad02f89"
    },
@@ -2139,6 +2192,7 @@ const wordChapters = [
     "de": "verbieten",
     "tag": "aktif",
     "tr": "yasaklamak",
+    "pattern": "jemandem (Dativ) etwas verbieten",
     "example": "Die Hausordnung verbietet das Rauchen im Flur.",
     "id": "90286240431a51"
    },
@@ -2196,6 +2250,7 @@ const wordChapters = [
     "de": "umtauschen",
     "tag": "aktif",
     "tr": "değiştirmek (satın alınan ürünü)",
+    "pattern": "etwas gegen etwas (Akkusativ) umtauschen",
     "example": "Kann ich die Jacke gegen eine größere umtauschen?",
     "id": "e76e0472820f8f"
    },
@@ -2203,6 +2258,7 @@ const wordChapters = [
     "de": "zurückgeben",
     "tag": "aktif",
     "tr": "geri vermek",
+    "pattern": "jemandem (Dativ) etwas zurückgeben",
     "example": "Ich gebe dir das Buch morgen zurück.",
     "id": "5707ad4a375ee3"
    },
@@ -2245,6 +2301,7 @@ const wordChapters = [
     "de": "auffallen",
     "tag": "aktif",
     "tr": "dikkatini çekmek",
+    "pattern": "jemandem (Dativ) auffallen",
     "example": "Mir ist aufgefallen, dass das Kabel fehlt.",
     "id": "a3a9b926bdd128"
    },
@@ -2252,6 +2309,7 @@ const wordChapters = [
     "de": "wecken",
     "tag": "aktif",
     "tr": "uyandırmak, istek doğurmak",
+    "pattern": "Wünsche wecken",
     "example": "Die Werbung weckt bei mir den Wunsch zu reisen.",
     "id": "b24e08ac0691a7"
    },
@@ -2259,6 +2317,7 @@ const wordChapters = [
     "de": "vor einer Frage stehen",
     "tag": "aktif",
     "tr": "bir soruyla karşı karşıya olmak",
+    "pattern": "vor einer Frage (Dativ) stehen",
     "example": "Wir stehen vor der Frage, wie wir die Reparatur bezahlen.",
     "id": "d9b54856e816be"
    },
@@ -2266,6 +2325,7 @@ const wordChapters = [
     "de": "sich Sorgen machen",
     "tag": "aktif",
     "tr": "endişelenmek",
+    "pattern": "sich (Dativ) Sorgen um jemanden / etwas (Akkusativ) machen",
     "example": "Ich mache mir Sorgen um meinen Bruder.",
     "id": "f83464937baf5c"
    }
@@ -2444,6 +2504,7 @@ const wordChapters = [
     "de": "sich ernähren",
     "tag": "konu",
     "tr": "beslenmek",
+    "pattern": "sich gesund / vegetarisch ernähren",
     "id": "efae40e322388a"
    },
    {
@@ -2479,6 +2540,7 @@ const wordChapters = [
     "de": "halten",
     "tag": "konu",
     "tr": "uygulamak (diyet yapmak)",
+    "pattern": "Diät halten",
     "id": "78cb6795fdbe8c"
    },
    {
@@ -2561,6 +2623,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "zu + D.",
     "tr": "yol açmak",
+    "pattern": "zu etwas (Dativ) führen",
     "example": "Welche Ereignisse können zu Veränderungen führen?",
     "id": "2614a48fe26f85"
    },
@@ -2568,6 +2631,7 @@ const wordChapters = [
     "de": "gewohnt",
     "tag": "aktif",
     "tr": "alışkın",
+    "pattern": "es gewohnt sein, etwas zu tun",
     "example": "Ich bin es gewohnt, früh aufzustehen.",
     "id": "2b16b70c8d827f"
    },
@@ -2690,6 +2754,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "für/gegen + A.",
     "tr": "bir amaç uğruna çaba göstermek",
+    "pattern": "sich für / gegen etwas (Akkusativ) einsetzen",
     "example": "Sie setzt sich für bessere Schulen ein.",
     "id": "574238b5339db1"
    },
@@ -2713,6 +2778,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "cesaret",
     "plural": "Bu kullanımda tekil.",
+    "pattern": "jemandem (Dativ) Mut machen",
     "example": "Mark möchte anderen Mut machen, für ihre Ziele zu kämpfen.",
     "id": "7e9ca9764b5a1d"
    },
@@ -2734,6 +2800,7 @@ const wordChapters = [
     "de": "sammeln",
     "tag": "aktif",
     "tr": "biriktirmek, deneyim kazanmak",
+    "pattern": "Erfahrung sammeln",
     "example": "Als Fotograf hat er schon viel Erfahrung gesammelt.",
     "id": "eeea7a97e6d641"
    },
@@ -2756,6 +2823,7 @@ const wordChapters = [
     "tag": "konu",
     "tr": "hasret",
     "plural": "die Sehnsüchte",
+    "pattern": "Sehnsucht nach jemandem / etwas (Dativ) haben",
     "id": "54a7e2e0d0dc1c"
    },
    {
@@ -2843,6 +2911,7 @@ const wordChapters = [
     "de": "engagiert sein",
     "tag": "aktif",
     "tr": "özveriyle çalışmak",
+    "pattern": "in einem Verein engagiert sein",
     "example": "Meine Schwester ist im Sportverein sehr engagiert.",
     "id": "f48dd2fd1bec4a"
    },
@@ -2850,6 +2919,7 @@ const wordChapters = [
     "de": "sich ereignen",
     "tag": "aktif",
     "tr": "meydana gelmek",
+    "pattern": "sich ereignen (etwas ereignet sich)",
     "example": "Der Unfall hat sich am Morgen ereignet.",
     "id": "839da0551d4178"
    },
@@ -2891,6 +2961,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "für/gegen + A.",
     "tr": "mücadele etmek",
+    "pattern": "für / gegen etwas (Akkusativ) kämpfen",
     "example": "Die Nachbarn kämpfen für den Erhalt des Spielplatzes.",
     "id": "e863721ff69295"
    },
@@ -2995,6 +3066,7 @@ const wordChapters = [
     "de": "tätig sein",
     "tag": "aktif",
     "tr": "bir işte çalışmak",
+    "pattern": "als … / in einem Bereich tätig sein",
     "example": "Seit Mai bin ich in einer Klinik tätig.",
     "id": "0d894bf235d39b"
    },
@@ -3009,6 +3081,7 @@ const wordChapters = [
     "de": "von ... auf",
     "tag": "aktif",
     "tr": "bir günden diğerine, aniden",
+    "pattern": "von einem Tag auf den anderen",
     "example": "Von einem Tag auf den anderen veränderte sich ihr Leben radikal.",
     "id": "e932065d78edb9"
    },
@@ -3072,6 +3145,7 @@ const wordChapters = [
     "de": "begeistern",
     "tag": "aktif",
     "tr": "heyecanlandırmak, hayran bırakmak",
+    "pattern": "jemanden für etwas (Akkusativ) begeistern",
     "example": "Die Reise hat mich für die Fotografie begeistert.",
     "id": "fc07955a01f72b"
    },
@@ -3104,6 +3178,7 @@ const wordChapters = [
     ],
     "tr": "eski hâlindeki kişi",
     "plural": "die Alten",
+    "pattern": "wieder der / die Alte sein",
     "example": "Nach meiner Krankheit bin ich endlich wieder die Alte.",
     "id": "5e38532010d79c"
    },
@@ -3119,6 +3194,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "+ G.",
     "tr": "dışında",
+    "pattern": "außerhalb + Genitiv",
     "example": "Meine Eltern wohnen außerhalb der Stadt.",
     "id": "8b684fb3d02f16"
    },
@@ -3134,6 +3210,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "für + A.",
     "tr": "bir şeye çok uygun olmak",
+    "pattern": "für jemanden / etwas (Akkusativ) gemacht sein",
     "example": "Ich freue mich, wenn ich Klamotten finde, die wie für mich gemacht sind.",
     "id": "58d442e1480cec"
    },
@@ -3142,6 +3219,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "+ G.",
     "tr": "içinde, içerisinde",
+    "pattern": "innerhalb + Genitiv",
     "example": "Sie bekommen innerhalb einer Woche eine Antwort.",
     "id": "b052c72eded709"
    },
@@ -3185,6 +3263,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "in + A.",
     "tr": "âşık olmak",
+    "pattern": "sich in jemanden (Akkusativ) verlieben",
     "example": "Er hat sich in eine Kollegin verliebt.",
     "id": "8cb148a2bd7ec3"
    },
@@ -3200,6 +3279,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "+ G.",
     "tr": "sırasında, boyunca",
+    "pattern": "während + Genitiv",
     "example": "Während der Arbeit lachen mein Team und ich oft.",
     "id": "447f48b418062e"
    },
@@ -3236,6 +3316,7 @@ const wordChapters = [
     "de": "lieb haben",
     "tag": "aktif",
     "tr": "sevmek, sevgi duymak",
+    "pattern": "jemanden (Akkusativ) lieb haben",
     "example": "Ich habe meine kleine Schwester sehr lieb.",
     "id": "f23dd86d4013f3"
    },
@@ -3244,6 +3325,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "ilişki",
     "plural": "die Verhältnisse",
+    "pattern": "ein gutes Verhältnis zu jemandem (Dativ) haben",
     "example": "Ich habe ein gutes Verhältnis zu meinen Nachbarn.",
     "id": "360960e1c9078b"
    },
@@ -3482,6 +3564,7 @@ const wordChapters = [
     "de": "aufhalten",
     "tag": "aktif",
     "tr": "açık tutmak (kapıyı)",
+    "pattern": "jemandem (Dativ) die Tür aufhalten",
     "example": "Es ist höflich, anderen Menschen die Tür aufzuhalten.",
     "id": "c47e4ad7cee40d"
    },
@@ -3522,6 +3605,7 @@ const wordChapters = [
     "de": "duzen",
     "tag": "konu",
     "tr": "sen diye hitap etmek",
+    "pattern": "jemanden (Akkusativ) duzen",
     "id": "db9849bf8b4e28"
    },
    {
@@ -3577,6 +3661,7 @@ const wordChapters = [
     "de": "klagen",
     "tag": "aktif",
     "tr": "yakınmak",
+    "pattern": "über etwas (Akkusativ) klagen",
     "example": "Viele Fahrgäste klagen über die Verspätungen.",
     "id": "99f7e21cb9e4a0"
    },
@@ -3614,6 +3699,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "sıra",
     "plural": "die Reihen",
+    "pattern": "der Reihe nach",
     "example": "Bitte erzählt der Reihe nach, was passiert ist.",
     "id": "1dfaf1a00bdcdc"
    },
@@ -3621,6 +3707,7 @@ const wordChapters = [
     "de": "siezen",
     "tag": "konu",
     "tr": "siz diye hitap etmek",
+    "pattern": "jemanden (Akkusativ) siezen",
     "id": "f4b30051f49589"
    },
    {
@@ -3663,6 +3750,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "+ D.",
     "tr": "arasında (bir grup içinde)",
+    "pattern": "unter + Dativ (innerhalb einer Gruppe)",
     "example": "Unter Studierenden gibt es eigentlich kein Siezen mehr.",
     "id": "d39fc3f6f30215"
    },
@@ -3670,6 +3758,7 @@ const wordChapters = [
     "de": "sich verhalten",
     "tag": "aktif",
     "tr": "davranmak",
+    "pattern": "sich verhalten (ich verhalte mich)",
     "example": "Wie sollte ich mich beim ersten Besuch verhalten?",
     "id": "17c0f9e667f33f"
    },
@@ -3767,6 +3856,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "mit + D.",
     "tr": "bir konuyla ilgilenmek",
+    "pattern": "sich mit etwas (Dativ) beschäftigen",
     "example": "Im Kurs beschäftigen wir uns mit neuen Berufen.",
     "id": "9a64535ba78a47"
    },
@@ -3974,6 +4064,7 @@ const wordChapters = [
     "de": "austragen",
     "tag": "konu",
     "tr": "dağıtmak (postayı)",
+    "pattern": "Post / Zeitungen austragen",
     "example": "Post austragen",
     "id": "7c9d71c3d2cfb0"
    },
@@ -4087,6 +4178,7 @@ const wordChapters = [
     "de": "ernst nehmen",
     "tag": "aktif",
     "tr": "ciddiye almak",
+    "pattern": "jemanden / etwas ernst nehmen",
     "example": "Die Chefin nimmt unsere Vorschläge ernst.",
     "id": "05950b742a4056"
    },
@@ -4122,6 +4214,7 @@ const wordChapters = [
     "de": "freinehmen",
     "tag": "aktif",
     "tr": "izin almak",
+    "pattern": "sich (Dativ) einen Tag freinehmen",
     "example": "Für den Umzug nehme ich mir einen Tag frei.",
     "id": "680a3cdd6d719e"
    },
@@ -4221,6 +4314,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "in + D.",
     "tr": "yanılmak",
+    "pattern": "sich in jemandem / etwas (Dativ) irren",
     "example": "Ich habe mich im Datum geirrt.",
     "id": "74eb1baaaac3a5"
    },
@@ -4236,6 +4330,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "dalgınlıkla yapılan hata",
     "plural": "die Versehen",
+    "pattern": "aus Versehen",
     "example": "Ich habe aus Versehen die falsche Nummer gewählt.",
     "id": "fcdf7ab2b434da"
    },
@@ -4243,6 +4338,7 @@ const wordChapters = [
     "de": "verwechseln",
     "tag": "aktif",
     "tr": "karıştırmak",
+    "pattern": "jemanden / etwas mit jemandem / etwas (Dativ) verwechseln",
     "example": "Ich habe die beiden Termine verwechselt.",
     "id": "2aaf0bbbe7cd97"
    },
@@ -4272,6 +4368,7 @@ const wordChapters = [
     "de": "verzeihen",
     "tag": "aktif",
     "tr": "affetmek",
+    "pattern": "jemandem (Dativ) etwas verzeihen",
     "example": "Bitte verzeih mir die Verspätung.",
     "id": "0be3ad1ae61929"
    },
@@ -4317,6 +4414,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "auf + A.",
     "tr": "önemli olmak, bir şeye bağlı olmak",
+    "pattern": "es kommt auf jemanden / etwas (Akkusativ) an",
     "example": "Bei dieser Arbeit kommt es auf Genauigkeit an.",
     "id": "1db240a1f92494"
    },
@@ -4366,6 +4464,7 @@ const wordChapters = [
     "de": "darum",
     "tag": "aktif",
     "tr": "onunla, o işle (sich darum kümmern)",
+    "pattern": "sich um jemanden / etwas (Akkusativ) kümmern",
     "example": "Könntest du dich darum kümmern, dass unser Kunde pünktlich zum Flughafen kommt?",
     "id": "d07e5cbb3f06dd"
    },
@@ -4382,6 +4481,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "für + A.",
     "tr": "uygun olmak",
+    "pattern": "sich für etwas (Akkusativ) eignen",
     "example": "Der Kurs eignet sich für Anfänger.",
     "id": "08d92d6bc4b9c9"
    },
@@ -4397,6 +4497,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "nach + D.",
     "tr": "bilgi almak, sormak",
+    "pattern": "sich bei jemandem (Dativ) nach etwas (Dativ) erkundigen",
     "example": "Ich möchte mich nach den Kurszeiten erkundigen.",
     "id": "20f071ce679b11"
    },
@@ -4454,6 +4555,7 @@ const wordChapters = [
     "de": "mitschicken",
     "tag": "aktif",
     "tr": "birlikte göndermek",
+    "pattern": "etwas mitschicken (ich schicke … mit)",
     "example": "Soll ich eine Kopie meines Ausweises mitschicken?",
     "id": "055527bddd34a6"
    },
@@ -4540,6 +4642,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "mevcut durum, gelinen aşama",
     "plural": "die Stände (ör. satış tezgâhları). Ünitede tekil kullanılır.",
+    "pattern": "nach dem Stand der Dinge fragen",
     "example": "Der Chef fragt mich oft nach dem Stand der Dinge in meinem Projekt.",
     "id": "df874e3d5dbc0c"
    },
@@ -4599,6 +4702,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "auf + A.",
     "tr": "atıfta bulunmak",
+    "pattern": "sich auf jemanden / etwas (Akkusativ) beziehen",
     "example": "Meine Frage bezieht sich auf Ihre Anzeige.",
     "id": "3c0c00411b4035"
    },
@@ -4606,6 +4710,7 @@ const wordChapters = [
     "de": "danach",
     "tag": "aktif",
     "tr": "onun hakkında (nach edatıyla)",
+    "pattern": "sich nach etwas (Dativ) erkundigen",
     "example": "Die freie Stelle? Ja, Frau Markovic hat sich danach erkundigt.",
     "id": "c3ff4560d29a2e"
    },
@@ -4628,6 +4733,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "izlenim",
     "plural": "die Eindrücke",
+    "pattern": "einen Eindruck auf jemanden (Akkusativ) machen",
     "example": "Mach einen guten Eindruck auf den Arbeitgeber.",
     "id": "872e35969717ef"
    },
@@ -4642,6 +4748,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "von + D.",
     "tr": "ikna etmek",
+    "pattern": "jemanden von etwas (Dativ) überzeugen",
     "example": "Ich konnte das Team von meinem Vorschlag überzeugen.",
     "id": "89cd283e077c0e"
    },
@@ -4892,6 +4999,7 @@ const wordChapters = [
     "de": "lauter",
     "tag": "aktif",
     "tr": "bir duygu öylesine yoğun ki, sırf o yüzden",
+    "pattern": "vor lauter + Nomen",
     "example": "Vor lauter Aufregung habe ich die Frage der Prüferin nicht verstanden.",
     "id": "eed1684a314157"
    },
@@ -4976,6 +5084,7 @@ const wordChapters = [
     "de": "stellen",
     "tag": "aktif",
     "tr": "ayarlamak (saati, alarmı)",
+    "pattern": "den Wecker auf eine Uhrzeit stellen",
     "example": "Ich stelle den Wecker auf sechs Uhr.",
     "id": "c7dedc1be6d0f7"
    },
@@ -5005,6 +5114,7 @@ const wordChapters = [
     "de": "vorziehen",
     "tag": "aktif",
     "tr": "tercih etmek",
+    "pattern": "jemanden / etwas (Akkusativ) jemandem / etwas (Dativ) vorziehen",
     "example": "Ich ziehe den Zug dem Auto vor.",
     "id": "33b74067c5d6a1"
    },
@@ -5021,6 +5131,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "zu + D.",
     "tr": "arasında yer almak",
+    "pattern": "zu etwas (Dativ) zählen",
     "example": "Pünktlichkeit zählt zu den wichtigsten Eigenschaften eines Bewerbers.",
     "id": "93ae16bf803285"
    },
@@ -5071,6 +5182,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "an + D.",
     "tr": "kuşku duymak",
+    "pattern": "an etwas (Dativ) zweifeln",
     "example": "Ich zweifle nicht an deiner Erfahrung.",
     "id": "9a731c9af5c81b"
    }
@@ -5146,6 +5258,7 @@ const wordChapters = [
     "de": "liegen",
     "tag": "aktif",
     "tr": "bir değerde veya düzeyde olmak",
+    "pattern": "bei einem Wert (Dativ) liegen",
     "example": "Der Marktanteil von Bio-Fleisch liegt nur bei zwei Prozent.",
     "id": "be8521d4687d7d"
    },
@@ -5239,6 +5352,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "vor + D.",
     "tr": "korumak",
+    "pattern": "jemanden / etwas vor etwas (Dativ) schützen",
     "example": "Die Bäume schützen uns vor der Hitze.",
     "id": "6d0264164567f6"
    },
@@ -5338,6 +5452,7 @@ const wordChapters = [
     "de": "ergreifen",
     "tag": "aktif",
     "tr": "almak (önlem)",
+    "pattern": "Maßnahmen ergreifen",
     "example": "Wir müssen Maßnahmen gegen den Lärm ergreifen.",
     "id": "3f0eddcbee1b33"
    },
@@ -5358,6 +5473,7 @@ const wordChapters = [
     "de": "fördern",
     "tag": "aktif",
     "tr": "desteklemek, teşvik etmek",
+    "pattern": "jemanden / etwas fördern",
     "example": "Die Stadt fördert den Bau neuer Radwege.",
     "id": "a35d81e5761db6"
    },
@@ -5415,6 +5531,7 @@ const wordChapters = [
     "de": "schädlich",
     "tag": "aktif",
     "tr": "zararlı",
+    "pattern": "für jemanden / etwas (Akkusativ) schädlich sein",
     "example": "Zu viel Plastik ist schädlich für die Umwelt.",
     "id": "04c58af99f1a62"
    },
@@ -5578,6 +5695,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "durum, hâl",
     "plural": "die Fälle",
+    "pattern": "in jedem Fall",
     "example": "Ich komme in jedem Fall zur Besprechung.",
     "id": "ae5a9348f8a073"
    },
@@ -5593,6 +5711,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "zu + D.",
     "tr": "bir sonuca varmak",
+    "pattern": "zu einem Ergebnis (Dativ) kommen",
     "example": "Die Diskussion kam leider zu keinem Ergebnis.",
     "id": "05bee8e4a5c738"
    },
@@ -5630,6 +5749,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "taraf, yan (güvenli tarafta olmak)",
     "plural": "die Seiten",
+    "pattern": "auf der sicheren Seite sein",
     "example": "Mit einer Spülmaschine sind Sie ökologisch auf der sicheren Seite.",
     "id": "c6974dba1182e6"
    },
@@ -5637,6 +5757,7 @@ const wordChapters = [
     "de": "treffen",
     "tag": "aktif",
     "tr": "yapmak (seçim yapmak)",
+    "pattern": "eine Wahl treffen",
     "example": "Bis morgen müssen wir eine Wahl treffen.",
     "id": "340d09245bb246"
    },
@@ -5644,6 +5765,7 @@ const wordChapters = [
     "de": "unterscheiden",
     "tag": "aktif",
     "tr": "ayırt etmek",
+    "pattern": "etwas von etwas (Dativ) unterscheiden",
     "example": "Wie kann ich diese beiden Stoffe unterscheiden?",
     "id": "29702bf52bd17f"
    },
@@ -5652,6 +5774,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "seçim, tercih",
     "plural": "die Wahlen",
+    "pattern": "eine Wahl treffen",
     "example": "Die Wahl zwischen Bus und Bahn fällt mir leicht.",
     "id": "3cf63bdb408ddf"
    },
@@ -5730,6 +5853,7 @@ const wordChapters = [
     "de": "dagegen",
     "tag": "aktif",
     "tr": "buna karşı",
+    "pattern": "für / gegen etwas (Akkusativ) sein",
     "example": "Ich bin dagegen, den Park zu schließen.",
     "id": "a28c2e48b543a6"
    },
@@ -5737,6 +5861,7 @@ const wordChapters = [
     "de": "damit",
     "tag": "aktif",
     "tr": "-mesi için (amaç)",
+    "pattern": "damit + Nebensatz (Verb am Ende)",
     "example": "Damit nicht so viel Müll entsteht, gibt es Pfandbecher.",
     "id": "6aae23a9ff5a80"
    },
@@ -5919,6 +6044,7 @@ const wordChapters = [
     "de": "um ... zu",
     "tag": "aktif",
     "tr": "amacıyla, -mek için",
+    "pattern": "um … zu + Infinitiv",
     "example": "Ich gehe zu Fuß, um Benzin zu sparen.",
     "id": "ff359f3f70b1c8"
    },
@@ -5926,6 +6052,7 @@ const wordChapters = [
     "de": "verleihen",
     "tag": "aktif",
     "tr": "ödünç vermek, kiraya vermek",
+    "pattern": "jemandem (Dativ) etwas verleihen",
     "example": "Die Stadtbibliothek verleiht auch Spiele.",
     "id": "208253b9bd4de2"
    },
@@ -5948,6 +6075,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "mit + D.",
     "tr": "bir şeyle ilgisi olmak",
+    "pattern": "mit etwas (Dativ) zu tun haben",
     "example": "Was haben diese Ideen mit der Umwelt zu tun?",
     "id": "37f6acb28b64da"
    },
@@ -5955,6 +6083,7 @@ const wordChapters = [
     "de": "zurückbekommen",
     "tag": "aktif",
     "tr": "geri almak",
+    "pattern": "etwas zurückbekommen (ich bekomme … zurück)",
     "example": "Bei der Rückgabe bekomme ich mein Pfand zurück.",
     "id": "abbdb168376bd0"
    },
@@ -5983,6 +6112,7 @@ const wordChapters = [
     "de": "verlangen",
     "tag": "aktif",
     "tr": "talep etmek, ücret istemek",
+    "pattern": "von jemandem (Dativ) etwas verlangen",
     "example": "Der Laden verlangt einen Euro Pfand.",
     "id": "8715cccd2eeabf"
    },
@@ -6040,6 +6170,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "görüş, kanaat",
     "plural": "die Ansichten",
+    "pattern": "Ich bin der Ansicht, dass ...",
     "example": "Ich bin der Ansicht, dass wir weniger Plastik brauchen.",
     "id": "9a2bdc0227485e"
    },
@@ -6056,6 +6187,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "bakış açısı, görüş",
     "plural": "die Standpunkte",
+    "pattern": "einen Standpunkt vertreten",
     "example": "Ich verstehe deinen Standpunkt gut.",
     "id": "8958db7b64485f"
    },
@@ -6063,6 +6195,7 @@ const wordChapters = [
     "de": "stehen",
     "tag": "aktif",
     "tr": "bir görüşü savunmak",
+    "pattern": "Ich stehe auf dem Standpunkt, dass ...",
     "example": "Ich stehe auf dem Standpunkt, dass Busfahren günstiger werden muss.",
     "id": "8dd9cb49f36c80"
    },
@@ -6071,6 +6204,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "von + D.",
     "tr": "bir şeye inanmış olmak",
+    "pattern": "von etwas (Dativ) überzeugt sein",
     "example": "Ich bin von den Vorteilen der Mehrwegflasche überzeugt.",
     "id": "85faa894b298b1"
    },
@@ -6099,6 +6233,7 @@ const wordChapters = [
     "de": "widersprechen",
     "tag": "aktif",
     "tr": "karşı çıkmak, aksini söylemek",
+    "pattern": "jemandem / etwas (Dativ) widersprechen",
     "example": "Da muss ich dir widersprechen.",
     "id": "aedc8a73d5d14d"
    },
@@ -6250,6 +6385,7 @@ const wordChapters = [
     "de": "aufklären",
     "tag": "aktif",
     "tr": "bilgilendirmek, aydınlatmak",
+    "pattern": "jemanden über etwas (Akkusativ) aufklären",
     "example": "Die Schule klärt die Kinder über Mülltrennung auf.",
     "id": "21bdf49bd07cbb"
    },
@@ -6258,6 +6394,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "an + D.",
     "tr": "katılmak, katkıda bulunmak",
+    "pattern": "sich an etwas (Dativ) beteiligen",
     "example": "Viele Nachbarn beteiligen sich an der Aktion.",
     "id": "38a8da1c65735e"
    },
@@ -6287,6 +6424,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "als + N.",
     "tr": "olarak kullanılmak",
+    "pattern": "als etwas (Nominativ) dienen",
     "example": "Die Bank dient als Treffpunkt für das Dorf.",
     "id": "7987d15811f9ca"
    },
@@ -6338,6 +6476,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "fikir",
     "plural": "die Ideen",
+    "pattern": "auf eine Idee kommen",
     "example": "Wie bist du auf diese Idee gekommen?",
     "id": "edbb975d3a3665"
    },
@@ -6420,6 +6559,7 @@ const wordChapters = [
     "de": "schaden",
     "tag": "aktif",
     "tr": "zarar vermek",
+    "pattern": "jemandem / etwas (Dativ) schaden",
     "example": "Zu viel Dünger schadet dem Boden.",
     "id": "bf9a7cf2ddd926"
    },
@@ -6485,6 +6625,7 @@ const wordChapters = [
     "de": "sich anschließen",
     "tag": "aktif",
     "tr": "bir gruba katılmak",
+    "pattern": "sich jemandem / einer Gruppe (Dativ) anschließen",
     "example": "Beim Plogging kann man sich einer Gruppe anschließen.",
     "id": "b062a19f9fe495"
    },
@@ -6522,6 +6663,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "für/gegen + A.",
     "tr": "bir amaç için çalışmak",
+    "pattern": "sich für / gegen etwas (Akkusativ) engagieren",
     "example": "Meine Freundin engagiert sich für den Tierschutz.",
     "id": "b3c665dd0886b5"
    },
@@ -6592,6 +6734,7 @@ const wordChapters = [
     "de": "die richtige Wahl treffen",
     "tag": "aktif",
     "tr": "doğru seçimi yapmak",
+    "pattern": "eine Wahl treffen",
     "example": "Mit diesem Kurs hast du die richtige Wahl getroffen.",
     "id": "b370783994aa2f"
    }
@@ -6709,6 +6852,7 @@ const wordChapters = [
     "de": "von ... aus",
     "tag": "aktif",
     "tr": "bir yerden, bir yeri üs alarak",
+    "pattern": "von einem Ort (Dativ) aus",
     "example": "Ich arbeite viel von zu Hause aus.",
     "id": "9b07219e458291"
    },
@@ -6731,6 +6875,7 @@ const wordChapters = [
     "de": "sich vornehmen",
     "tag": "aktif",
     "tr": "bir şeyi yapmaya karar vermek",
+    "pattern": "sich (Dativ) etwas vornehmen",
     "example": "Ich habe mir vorgenommen, öfter zu Fuß zu gehen.",
     "id": "a978f4de1439bc"
    },
@@ -6746,6 +6891,7 @@ const wordChapters = [
     "de": "befragen",
     "tag": "aktif",
     "tr": "soru sormak, görüşünü almak",
+    "pattern": "jemanden zu etwas (Dativ) befragen",
     "example": "Für das Projekt befragen wir die Bewohner des Viertels.",
     "id": "81b2e1d2256cb5"
    },
@@ -6767,6 +6913,7 @@ const wordChapters = [
     "de": "fassen",
     "tag": "konu",
     "tr": "almak (karar almak)",
+    "pattern": "einen Vorsatz fassen",
     "id": "ebb9a9139b8872"
    },
    {
@@ -6805,12 +6952,14 @@ const wordChapters = [
     "tag": "konu",
     "tr": "kişinin kendisi için aldığı karar",
     "plural": "die Vorsätze",
+    "pattern": "einen Vorsatz fassen",
     "id": "204c9630dacbe5"
    },
    {
     "de": "werden",
     "tag": "aktif",
     "tr": "gelecek zaman kuran yardımcı fiil",
+    "pattern": "werden + Infinitiv (Futur I)",
     "example": "Was wird sich in der Zukunft ändern?",
     "id": "9d95fc54070451"
    },
@@ -6833,6 +6982,7 @@ const wordChapters = [
     "de": "gelingen",
     "tag": "aktif",
     "tr": "başarılı olmak, yolunda gitmek",
+    "pattern": "etwas gelingt jemandem (Dativ)",
     "example": "Beim zweiten Versuch ist mir der Kuchen gelungen.",
     "id": "84d879864583d6"
    },
@@ -6953,6 +7103,7 @@ const wordChapters = [
     "de": "sich aufhalten",
     "tag": "aktif",
     "tr": "bir yerde bulunmak, vakit geçirmek",
+    "pattern": "sich an einem Ort (Dativ) aufhalten",
     "example": "Sie hält sich viel in der Küche der WG auf.",
     "id": "411e419d692b5d"
    },
@@ -6961,6 +7112,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "von + D.",
     "tr": "varsaymak",
+    "pattern": "von etwas (Dativ) ausgehen · Experten gehen davon aus, dass ...",
     "example": "Wir gehen davon aus, dass der Bus pünktlich kommt.",
     "id": "7aa120c2b56bd2"
    },
@@ -6974,6 +7126,7 @@ const wordChapters = [
     "de": "sich befinden",
     "tag": "aktif",
     "tr": "bulunmak",
+    "pattern": "sich an einem Ort (Dativ) befinden",
     "example": "Die nächste Apotheke befindet sich am Marktplatz.",
     "id": "0eb48cfeb629ad"
    },
@@ -6981,6 +7134,7 @@ const wordChapters = [
     "de": "begegnen",
     "tag": "aktif",
     "tr": "karşılaşmak",
+    "pattern": "jemandem (Dativ) begegnen",
     "example": "Gestern bin ich im Bus meiner Nachbarin begegnet.",
     "id": "50b4be6f02d1d7"
    },
@@ -7066,6 +7220,7 @@ const wordChapters = [
     "de": "lauten",
     "tag": "aktif",
     "tr": "şöyle olmak (ad, soru veya adres için)",
+    "pattern": "Wie lautet …?",
     "example": "Wie lautet Ihre neue Adresse?",
     "id": "7f5634434e058a"
    },
@@ -7117,6 +7272,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "rol, önem",
     "plural": "die Rollen",
+    "pattern": "eine Rolle spielen",
     "example": "Geld spielt für viele eine wichtige Rolle im Leben.",
     "id": "8b715930c8d89a"
    },
@@ -7131,6 +7287,7 @@ const wordChapters = [
     "de": "spielen",
     "tag": "aktif",
     "tr": "rol oynamak",
+    "pattern": "eine wichtige Rolle spielen",
     "example": "Geld spielt für viele eine wichtige Rolle im Leben.",
     "id": "e25b7c30cca5ca"
    },
@@ -7251,6 +7408,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "pay, oran",
     "plural": "die Anteile",
+    "pattern": "der Anteil an etwas (Dativ)",
     "example": "Der Anteil der Radfahrer steigt jedes Jahr.",
     "id": "ab7d3841973c01"
    },
@@ -7365,6 +7523,7 @@ const wordChapters = [
     "de": "in der Lage sein",
     "tag": "aktif",
     "tr": "yapabilecek durumda olmak",
+    "pattern": "in der Lage sein, etwas zu tun",
     "example": "Ich bin grade nicht in der Lage, mich zu bewegen.",
     "id": "c281fc421614ac"
    },
@@ -7379,6 +7538,7 @@ const wordChapters = [
     "de": "nachdenken",
     "tag": "aktif",
     "tr": "üzerinde düşünmek",
+    "pattern": "über etwas (Akkusativ) nachdenken",
     "example": "Ich muss über deinen Vorschlag nachdenken.",
     "id": "dc2514c3db5359"
    },
@@ -7565,6 +7725,7 @@ const wordChapters = [
     "de": "bezeichnen",
     "tag": "aktif",
     "tr": "adlandırmak, nitelendirmek",
+    "pattern": "jemanden / etwas als … bezeichnen",
     "example": "Meine Freunde bezeichnen mich als geduldig.",
     "id": "82c4df86865ef6"
    },
@@ -7650,6 +7811,7 @@ const wordChapters = [
     "de": "decken",
     "tag": "aktif",
     "tr": "kurmak (sofrayı)",
+    "pattern": "den Tisch decken",
     "example": "Ich decke den Tisch für unsere Gäste.",
     "id": "97465deb7088e8"
    },
@@ -7781,6 +7943,7 @@ const wordChapters = [
     "de": "schätzen",
     "tag": "aktif",
     "tr": "tahmin etmek, sanmak",
+    "pattern": "schätzen, dass …",
     "example": "Ich schätze, so tolle Nachbarn findet man selten.",
     "id": "a157060a45eafc"
    },
@@ -7816,6 +7979,7 @@ const wordChapters = [
     "de": "sich verspäten",
     "tag": "aktif",
     "tr": "gecikmek",
+    "pattern": "sich um eine Zeitspanne (Akkusativ) verspäten",
     "example": "Ich verspäte mich um zehn Minuten.",
     "id": "2cb6d6061874fb"
    },
@@ -7825,6 +7989,7 @@ const wordChapters = [
     "cue": "Verständnis haben für + A.",
     "tr": "anlayış",
     "plural": "die Verständnisse (farklı anlayışlar). Ünitede tekil kullanılır.",
+    "pattern": "Verständnis für jemanden / etwas (Akkusativ) haben",
     "example": "Vielen Dank für Ihr Verständnis.",
     "id": "ee0ad7dc3dc221"
    },
@@ -7848,6 +8013,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "an + D.",
     "tr": "bir özelliğe değer vermek",
+    "pattern": "etwas an jemandem (Dativ) schätzen",
     "example": "An meinem Chef schätze ich vor allem seine Ruhe und Freundlichkeit.",
     "id": "782f6e21947423"
    },
@@ -7855,6 +8021,7 @@ const wordChapters = [
     "de": "aus den Augen verlieren",
     "tag": "aktif",
     "tr": "görüşmez olmak, izini kaybetmek",
+    "pattern": "jemanden aus den Augen verlieren",
     "example": "Meine Freunde aus der Kindheit habe ich leider aus den Augen verloren.",
     "id": "91fb931401a9d0"
    },
@@ -7884,6 +8051,7 @@ const wordChapters = [
     "de": "beschließen",
     "tag": "aktif",
     "tr": "karar vermek",
+    "pattern": "beschließen, etwas zu tun",
     "example": "Wir haben beschlossen, öfter zusammen zu kochen.",
     "id": "170c8f78c0a4db"
    },
@@ -7906,6 +8074,7 @@ const wordChapters = [
     "tag": "tani",
     "cue": "+ D.",
     "tr": "aksine, tersine",
+    "pattern": "entgegen + Dativ",
     "id": "1c9790c593917f"
    },
    {
@@ -7943,6 +8112,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "sohbet, konuşma",
     "plural": "die Gespräche",
+    "pattern": "mit jemandem (Dativ) ins Gespräch kommen",
     "example": "Beim Kochen kamen wir schnell ins Gespräch.",
     "id": "34c9b96d86cc9d"
    },
@@ -7950,6 +8120,7 @@ const wordChapters = [
     "de": "guttun",
     "tag": "aktif",
     "tr": "iyi gelmek",
+    "pattern": "jemandem (Dativ) guttun",
     "example": "Ein Spaziergang tut mir nach der Arbeit gut.",
     "id": "bfb9f0960bab1e"
    },
@@ -7979,6 +8150,7 @@ const wordChapters = [
     "de": "nachdem",
     "tag": "aktif",
     "tr": "-dikten sonra",
+    "pattern": "nachdem + Nebensatz (Verb am Ende)",
     "example": "Nachdem wir gegessen hatten, gingen wir spazieren.",
     "id": "cf5251f0a92a71"
    },
@@ -8000,6 +8172,7 @@ const wordChapters = [
     "de": "verlieren",
     "tag": "aktif",
     "tr": "kaybetmek (kalıpta bağlantıyı kaybetmek)",
+    "pattern": "jemanden aus den Augen verlieren",
     "example": "Nach dem Umzug haben wir uns aus den Augen verloren.",
     "id": "39fe423fc72676"
    },
@@ -8008,6 +8181,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "mit + D.",
     "tr": "birisiyle anlaşmak",
+    "pattern": "sich mit jemandem (Dativ) verstehen",
     "example": "Ich verstehe mich nicht so gut mit meinem Mitbewohner.",
     "id": "04949b7c13af61"
    },
@@ -8016,6 +8190,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "yol (kalıpta tesadüfen karşılaşmak)",
     "plural": "die Wege",
+    "pattern": "jemandem (Dativ) über den Weg laufen",
     "example": "Meiner besten Freundin bin ich zufällig über den Weg gelaufen.",
     "id": "5eef31d5519055"
    },
@@ -8023,6 +8198,7 @@ const wordChapters = [
     "de": "zusammenstoßen",
     "tag": "aktif",
     "tr": "çarpışmak",
+    "pattern": "mit jemandem / etwas (Dativ) zusammenstoßen",
     "example": "Auf dem Radweg bin ich fast mit einem Hund zusammengestoßen.",
     "id": "d3630856c539bd"
    },
@@ -8030,6 +8206,7 @@ const wordChapters = [
     "de": "zusammenwohnen",
     "tag": "aktif",
     "tr": "birlikte oturmak, aynı evde yaşamak",
+    "pattern": "mit jemandem (Dativ) zusammenwohnen",
     "example": "Wir wohnen seit zwei Jahren zusammen.",
     "id": "6a17f6fa1a7b55"
    },
@@ -8080,6 +8257,7 @@ const wordChapters = [
     "de": "bevor",
     "tag": "aktif",
     "tr": "-meden önce",
+    "pattern": "bevor + Nebensatz (Verb am Ende)",
     "example": "Bevor wir anfangen, schalte ich mein Handy aus.",
     "id": "6cfa64e4ab5142"
    },
@@ -8094,6 +8272,7 @@ const wordChapters = [
     "de": "seit",
     "tag": "aktif",
     "tr": "-den beri",
+    "pattern": "seit + Nebensatz (Verb am Ende)",
     "example": "Seit ich dich kenne, bin ich glücklich.",
     "id": "64ebf95487a93f"
    },
@@ -8101,6 +8280,7 @@ const wordChapters = [
     "de": "seitdem",
     "tag": "aktif",
     "tr": "-diğinden beri",
+    "pattern": "seitdem + Nebensatz (Verb am Ende)",
     "example": "Seitdem du den Job gewechselt hast, bist du immer gestresst.",
     "id": "7555032cf2d0d7"
    },
@@ -8108,6 +8288,7 @@ const wordChapters = [
     "de": "während",
     "tag": "aktif",
     "tr": "-iken, sırasında",
+    "pattern": "während + Nebensatz (Verb am Ende)",
     "example": "Ich putze, während ich telefoniere.",
     "id": "ba469462847ffa"
    },
@@ -8130,6 +8311,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "zu + D.",
     "tr": "hazır veya istekli olmak",
+    "pattern": "zu etwas (Dativ) bereit sein",
     "example": "Ich bin zu einem Gespräch bereit.",
     "id": "f1364fa31ca295"
    },
@@ -8144,6 +8326,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "auf + A.",
     "tr": "uzlaşmak",
+    "pattern": "sich mit jemandem (Dativ) auf etwas (Akkusativ) einigen",
     "example": "Wir haben uns auf einen neuen Termin geeinigt.",
     "id": "6052413fe59131"
    },
@@ -8151,6 +8334,7 @@ const wordChapters = [
     "de": "erleichtern",
     "tag": "aktif",
     "tr": "kolaylaştırmak",
+    "pattern": "jemandem (Dativ) etwas erleichtern",
     "example": "Klare Regeln erleichtern das Zusammenleben.",
     "id": "343fd25214d60b"
    },
@@ -8159,6 +8343,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "zu + D.",
     "tr": "bir şeye dahil olmak",
+    "pattern": "zu etwas (Dativ) gehören",
     "example": "Zuhören gehört zu einer guten Freundschaft.",
     "id": "f92d8106c19b46"
    },
@@ -8167,6 +8352,7 @@ const wordChapters = [
     "tag": "tani",
     "tr": "hassas terazi (deyimde her sözü fazla ciddiye almak)",
     "plural": "die Goldwaagen",
+    "pattern": "jedes Wort auf die Goldwaage legen",
     "example": "Leg doch nicht jedes Wort auf die Goldwaage!",
     "id": "f34b9fb7bf92d6"
    },
@@ -8219,6 +8405,7 @@ const wordChapters = [
     "tag": "tani",
     "tr": "kelime, söz",
     "plural": "die Wörter",
+    "pattern": "jedes Wort auf die Goldwaage legen",
     "example": "Leg doch nicht jedes Wort auf die Goldwaage!",
     "id": "f31314ae3a855e"
    },
@@ -8234,6 +8421,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "über + A.",
     "tr": "sinirlenmek",
+    "pattern": "sich über jemanden / etwas (Akkusativ) aufregen",
     "example": "Ich rege mich über den Lärm auf.",
     "id": "5b6667e4c150b8"
    },
@@ -8269,6 +8457,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "über + A.",
     "tr": "eğlenmek, bir şeye gülmek",
+    "pattern": "sich über jemanden / etwas (Akkusativ) amüsieren",
     "example": "Wir haben uns über seine Geschichte amüsiert.",
     "id": "d85d990dc9170a"
    },
@@ -8283,6 +8472,7 @@ const wordChapters = [
     "de": "behaupten",
     "tag": "aktif",
     "tr": "iddia etmek",
+    "pattern": "behaupten, dass …",
     "example": "Er behauptet, dass er die Nachricht nie bekommen hat.",
     "id": "2db010e5cd6665"
    },
@@ -8299,6 +8489,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "mit + D.",
     "tr": "bir şeyle meşgul olmak",
+    "pattern": "mit etwas (Dativ) beschäftigt sein",
     "example": "Ich bin gerade mit der Planung beschäftigt.",
     "id": "9a0e57db56793d"
    },
@@ -8306,6 +8497,7 @@ const wordChapters = [
     "de": "beweisen",
     "tag": "aktif",
     "tr": "kanıtlamak",
+    "pattern": "jemandem (Dativ) etwas beweisen",
     "example": "Die Fotos beweisen, dass die Tür beschädigt war.",
     "id": "59352c79857c73"
    },
@@ -8335,6 +8527,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "etki",
     "plural": "die Einflüsse",
+    "pattern": "Einfluss auf jemanden / etwas (Akkusativ) haben",
     "example": "Welche Medien haben Einfluss auf deine Meinung?",
     "id": "31c0cecfbfaba5"
    },
@@ -8387,6 +8580,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "auf + A.",
     "tr": "tıklamak",
+    "pattern": "auf etwas (Akkusativ) klicken",
     "example": "Klicken Sie bitte auf den Link.",
     "id": "85fbdc4122b38b"
    },
@@ -8456,6 +8650,7 @@ const wordChapters = [
     "tag": "konu",
     "tr": "mahkeme",
     "plural": "die Gerichte",
+    "pattern": "vor Gericht gehen",
     "id": "2a17ffa71daaf4"
    },
    {
@@ -8530,6 +8725,7 @@ const wordChapters = [
     "de": "zwingen",
     "tag": "aktif",
     "tr": "zorlamak",
+    "pattern": "jemanden zwingen, etwas zu tun",
     "example": "Niemand kann dich zwingen, an der Feier teilzunehmen.",
     "id": "cc801a70cad4b8"
    },
@@ -8595,6 +8791,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "+ A.",
     "tr": "çevresinde",
+    "pattern": "um + Akkusativ",
     "example": "Die Gegend um Leipzig kenne ich gut.",
     "id": "48e0a0c1e87d03"
    },
@@ -8712,6 +8909,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "in + D.",
     "tr": "içinde bulunmak, sıkışmış olmak",
+    "pattern": "in etwas (Dativ) stecken",
     "example": "Der Schlüssel steckt noch im Schloss.",
     "id": "05d49f565ef658"
    },
@@ -8752,6 +8950,7 @@ const wordChapters = [
     "de": "stehlen",
     "tag": "aktif",
     "tr": "çalmak",
+    "pattern": "jemandem (Dativ) etwas stehlen",
     "example": "Jemand hat mein Fahrrad gestohlen.",
     "id": "84078eae9d6e46"
    },
@@ -8858,6 +9057,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "mit + D.",
     "tr": "birisiyle sohbete başlamak",
+    "pattern": "mit jemandem (Dativ) ins Gespräch kommen",
     "example": "Im Zug kam ich mit einer Studentin ins Gespräch.",
     "id": "f4800b258be024"
    },
@@ -8865,6 +9065,7 @@ const wordChapters = [
     "de": "über den Weg laufen",
     "tag": "aktif",
     "tr": "tesadüfen karşılaşmak",
+    "pattern": "jemandem (Dativ) über den Weg laufen",
     "example": "Gestern ist mir mein alter Lehrer über den Weg gelaufen.",
     "id": "2091dd789f42f9"
    },
@@ -8883,6 +9084,7 @@ const wordChapters = [
     "de": "sich anstrengen",
     "tag": "aktif",
     "tr": "çaba göstermek",
+    "pattern": "sich anstrengen (ich strenge mich an)",
     "example": "Für die Prüfung habe ich mich sehr angestrengt.",
     "id": "a42fe3c8a7e118"
    },
@@ -8917,6 +9119,7 @@ const wordChapters = [
     "de": "eincremen",
     "tag": "konu",
     "tr": "krem sürmek",
+    "pattern": "jemanden / sich mit etwas (Dativ) eincremen",
     "id": "620274e208febc"
    },
    {
@@ -8986,6 +9189,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "zu + D.",
     "tr": "tavsiye etmek",
+    "pattern": "jemandem (Dativ) zu etwas (Dativ) raten",
     "example": "Ich rate dir, auf deine Gesundheit zu achten.",
     "id": "1014590c456fe5"
    },
@@ -9120,6 +9324,7 @@ const wordChapters = [
     "de": "einnehmen",
     "tag": "konu",
     "tr": "almak (ilaç)",
+    "pattern": "Medikamente einnehmen",
     "id": "a97c5bbcaa882f"
    },
    {
@@ -9140,6 +9345,7 @@ const wordChapters = [
     "de": "krankschreiben",
     "tag": "konu",
     "tr": "istirahat raporu vermek",
+    "pattern": "jemanden krankschreiben",
     "id": "c23e356ae79d33"
    },
    {
@@ -9189,6 +9395,7 @@ const wordChapters = [
     "de": "verschreiben",
     "tag": "konu",
     "tr": "reçete etmek",
+    "pattern": "jemandem (Dativ) etwas verschreiben",
     "id": "f2ecafc7cad9ea"
    },
    {
@@ -9209,6 +9416,7 @@ const wordChapters = [
     "de": "brauchen",
     "tag": "aktif",
     "tr": "gerek duymak (nur ile “yapmak yeterli”)",
+    "pattern": "jemand braucht etwas nur zu tun",
     "example": "Sie brauchen mich nur zu rufen, wenn ich Ihnen helfen soll.",
     "id": "fa4f7c1ef8fd7b"
    },
@@ -9217,6 +9425,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "vor + D.",
     "tr": "uyarmak",
+    "pattern": "jemanden vor etwas (Dativ) warnen",
     "example": "Die Ärztin warnt uns vor der Hitze.",
     "id": "ab60df13e1b417"
    },
@@ -9224,6 +9433,7 @@ const wordChapters = [
     "de": "zu",
     "tag": "aktif",
     "tr": "brauchen ile mastarı kuran sözcük",
+    "pattern": "jemand braucht etwas nicht zu tun",
     "example": "Danke, aber du brauchst mir nicht zu helfen.",
     "id": "29a48729a8c158"
    },
@@ -9256,6 +9466,7 @@ const wordChapters = [
      "schwindlig"
     ],
     "tr": "başı dönen",
+    "pattern": "jemandem (Dativ) ist schwindelig",
     "id": "3e49a641e1f214"
    },
    {
@@ -9276,6 +9487,7 @@ const wordChapters = [
     "de": "sich kämmen",
     "tag": "konu",
     "tr": "saçını taramak",
+    "pattern": "sich kämmen (ich kämme mich)",
     "id": "fd7cc52c58a4f4"
    },
    {
@@ -9346,6 +9558,7 @@ const wordChapters = [
     "de": "betragen",
     "tag": "aktif",
     "tr": "tutarında olmak",
+    "pattern": "der Preis / die Dauer beträgt …",
     "example": "Die Wartezeit beträgt etwa zwanzig Minuten.",
     "id": "956487828fa18d"
    },
@@ -9519,6 +9732,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "başkalarını gözetme, düşünceli davranma",
     "plural": "die Rücksichten (gözetilen hususlar). Ünitede tekil kullanılır.",
+    "pattern": "auf jemanden / etwas (Akkusativ) Rücksicht nehmen",
     "example": "Bitte nehmen Sie bei Partys Rücksicht auf Ihre Nachbarn.",
     "id": "71001a9fe51368"
    },
@@ -9562,6 +9776,7 @@ const wordChapters = [
     "de": "untersagt sein",
     "tag": "tani",
     "tr": "yasak olmak",
+    "pattern": "jemandem (Dativ) ist etwas untersagt",
     "id": "8ba4030464ce1e"
    },
    {
@@ -9598,6 +9813,7 @@ const wordChapters = [
     "de": "zur Verfügung stehen",
     "tag": "aktif",
     "tr": "kullanıma hazır olmak",
+    "pattern": "jemandem (Dativ) zur Verfügung stehen",
     "example": "Für das Treffen steht uns ein Raum zur Verfügung.",
     "id": "e809e5b2cbf642"
    },
@@ -9606,6 +9822,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "für + A.",
     "tr": "sorumlu, yetkili",
+    "pattern": "für jemanden / etwas (Akkusativ) zuständig sein",
     "example": "Wer ist hier für die Anmeldung zuständig?",
     "id": "4648579df42365"
    },
@@ -9675,6 +9892,7 @@ const wordChapters = [
     "de": "einerseits ..., andererseits ...",
     "tag": "aktif",
     "tr": "bir yandan … öte yandan …",
+    "pattern": "einerseits …, andererseits …",
     "example": "Einerseits möchte ich ausgehen, andererseits bin ich müde.",
     "id": "f9de4fd3d506df"
    },
@@ -9682,6 +9900,7 @@ const wordChapters = [
     "de": "empfinden",
     "tag": "aktif",
     "tr": "hissetmek, algılamak",
+    "pattern": "etwas als … empfinden",
     "example": "Ich empfinde die Musik als beruhigend.",
     "id": "df21ce4bb5be29"
    },
@@ -9723,6 +9942,7 @@ const wordChapters = [
     "de": "gelangen",
     "tag": "aktif",
     "tr": "ulaşmak",
+    "pattern": "an einen Ort (Akkusativ) gelangen",
     "example": "Wie gelange ich von hier zum Ausgang?",
     "id": "ea71816cbf02ea"
    },
@@ -9752,6 +9972,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "an + D.",
     "tr": "bir hastalıktan muzdarip olmak",
+    "pattern": "an etwas (Dativ) leiden",
     "example": "Mein Bruder leidet an einer Allergie.",
     "id": "0b62d748b69459"
    },
@@ -9783,6 +10004,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "von + D.",
     "tr": "yardımıyla",
+    "pattern": "mithilfe von etwas (Dativ)",
     "example": "Mithilfe einer App übe ich die neuen Wörter.",
     "id": "a21c4cb9108f98"
    },
@@ -9975,6 +10197,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "baş, zihin",
     "plural": "die Köpfe",
+    "pattern": "jemandem (Dativ) durch den Kopf gehen",
     "example": "Was geht dir durch den Kopf?",
     "id": "25eb53db55f5aa"
    },
@@ -9991,6 +10214,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "yan, kenar",
     "plural": "die Seiten",
+    "pattern": "zur Seite gehen",
     "example": "Geh mal zur Seite.",
     "id": "742da3032ec62f"
    },
@@ -10014,6 +10238,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "auf + A.",
     "tr": "aklına gelmek, çözümü bulmak",
+    "pattern": "auf etwas (Akkusativ) kommen",
     "example": "Ich komme gerade nicht auf die Lösung.",
     "id": "d47a0ebb2dd9c6"
    },
@@ -10043,6 +10268,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "dil (deyimde dilinin ucunda olmak)",
     "plural": "die Zungen",
+    "pattern": "jemandem (Dativ) auf der Zunge liegen",
     "example": "Wie heißt das Wort noch mal? Mir liegt es auf der Zunge.",
     "id": "1ed9a749206c81"
    },
@@ -10079,6 +10305,7 @@ const wordChapters = [
     "de": "vermitteln",
     "tag": "aktif",
     "tr": "aktarmak, öğretmek",
+    "pattern": "jemandem (Dativ) etwas vermitteln",
     "example": "Es ist wichtig, in den Schulen auch Lerntechniken zu vermitteln.",
     "id": "9fa587246ffd03"
    },
@@ -10128,6 +10355,7 @@ const wordChapters = [
     "de": "sich ausdenken",
     "tag": "aktif",
     "tr": "aklından kurmak, bulmak",
+    "pattern": "sich (Dativ) etwas ausdenken",
     "example": "Wir haben uns ein Spiel für die Kinder ausgedacht.",
     "id": "f26d7592ece769"
    },
@@ -10170,6 +10398,7 @@ const wordChapters = [
     "de": "sich ausbreiten",
     "tag": "aktif",
     "tr": "yayılmak",
+    "pattern": "sich ausbreiten (etwas breitet sich aus)",
     "example": "Der Duft von frischem Brot breitet sich im Haus aus.",
     "id": "53174c127f63bd"
    },
@@ -10230,6 +10459,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "für + A.",
     "tr": "uygun",
+    "pattern": "für jemanden / etwas (Akkusativ) geeignet sein",
     "example": "Der Rundgang ist auch für kleine Kinder geeignet.",
     "id": "a7c26378eef4a5"
    },
@@ -10304,6 +10534,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "über + A.",
     "tr": "şaşırmak",
+    "pattern": "sich über jemanden / etwas (Akkusativ) wundern",
     "example": "Ich wundere mich über die hohen Preise.",
     "id": "1f9ca6d0d705c2"
    },
@@ -10311,6 +10542,7 @@ const wordChapters = [
     "de": "durch den Kopf gehen",
     "tag": "aktif",
     "tr": "aklından geçmek",
+    "pattern": "jemandem (Dativ) durch den Kopf gehen",
     "example": "Deine Frage geht mir noch immer durch den Kopf.",
     "id": "8b556a9391c296"
    },
@@ -10338,6 +10570,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "zu + D.",
     "tr": "teşvik etmek, yöneltmek",
+    "pattern": "jemanden zu etwas (Dativ) anregen",
     "example": "Das Bild regt mich zum Nachdenken an.",
     "id": "d31982dd405f34"
    },
@@ -10584,6 +10817,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "+ A.",
     "tr": "söz konusu olmak",
+    "pattern": "es handelt sich um jemanden / etwas (Akkusativ)",
     "example": "Bei dem Bild handelt es sich um eine Kopie.",
     "id": "4fb81141e38f51"
    },
@@ -10592,6 +10826,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "an + A.",
     "tr": "erişebilmek, ulaşmak",
+    "pattern": "an jemanden / etwas (Akkusativ) herankommen",
     "example": "Wie komme ich an Karten für die Ausstellung heran?",
     "id": "e6fa5ce9464ffc"
    },
@@ -10768,6 +11003,7 @@ const wordChapters = [
     "de": "anwenden",
     "tag": "aktif",
     "tr": "uygulamak",
+    "pattern": "etwas auf etwas (Akkusativ) anwenden",
     "example": "Diese Technik kann ich auch zu Hause anwenden.",
     "id": "b389159827baa0"
    },
@@ -10794,6 +11030,7 @@ const wordChapters = [
     "de": "besprechen",
     "tag": "aktif",
     "tr": "ele alıp görüşmek",
+    "pattern": "etwas mit jemandem (Dativ) besprechen",
     "example": "Wir besprechen den Plan nach der Pause.",
     "id": "f843ba259ff862"
    },
@@ -10880,6 +11117,7 @@ const wordChapters = [
     "de": "sich schminken",
     "tag": "konu",
     "tr": "makyaj yapmak",
+    "pattern": "sich schminken (ich schminke mich)",
     "id": "dcced6726e5d3d"
    },
    {
@@ -10923,6 +11161,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "aus + D.",
     "tr": "-den oluşmak",
+    "pattern": "aus etwas (Dativ) bestehen",
     "example": "Die Gruppe besteht aus zwölf Personen.",
     "id": "dfab91bb5cda0f"
    },
@@ -11053,6 +11292,7 @@ const wordChapters = [
     "de": "dankbar",
     "tag": "aktif",
     "tr": "minnettar",
+    "pattern": "jemandem (Dativ) für etwas (Akkusativ) dankbar sein",
     "example": "Für deine Hilfe bin ich dir sehr dankbar.",
     "id": "6661b5c6c654f5"
    },
@@ -11131,6 +11371,7 @@ const wordChapters = [
     "de": "ersetzen",
     "tag": "aktif",
     "tr": "yerini almak, değiştirmek",
+    "pattern": "etwas durch etwas (Akkusativ) ersetzen",
     "example": "Kann ich die kaputte Lampe durch eine neue ersetzen?",
     "id": "bd829898e99db7"
    },
@@ -11319,6 +11560,7 @@ const wordChapters = [
     "de": "her sein",
     "tag": "aktif",
     "tr": "üzerinden zaman geçmiş olmak",
+    "pattern": "es ist … her, dass …",
     "example": "Es ist lange her, dass ich im Chor gesungen habe.",
     "id": "dc661956b90ffa"
    },
@@ -11341,6 +11583,7 @@ const wordChapters = [
     "tag": "konu",
     "tr": "moda",
     "plural": "die Moden",
+    "pattern": "aus der Mode kommen",
     "id": "127e52caa8f44c"
    },
    {
@@ -11368,6 +11611,7 @@ const wordChapters = [
     "de": "schließen",
     "tag": "aktif",
     "tr": "kurmak (dostluk)",
+    "pattern": "mit jemandem (Dativ) Freundschaft schließen",
     "example": "Im Sprachkurs habe ich schnell Freundschaft mit Ana geschlossen.",
     "id": "acc2b8b2d2d1f4"
    },
@@ -11439,6 +11683,7 @@ const wordChapters = [
     "de": "zusehen",
     "tag": "aktif",
     "tr": "izlemek",
+    "pattern": "jemandem (Dativ) bei etwas (Dativ) zusehen",
     "example": "Darf ich euch beim Proben zusehen?",
     "id": "f701abde4fb7e6"
    },
@@ -11471,6 +11716,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "düşünce (kalıpta kaygı)",
     "plural": "die Gedanken",
+    "pattern": "sich (Dativ) Gedanken über etwas (Akkusativ) machen",
     "example": "Mach dir mal keine Gedanken.",
     "id": "7bd8ec2ff77994"
    },
@@ -11545,6 +11791,7 @@ const wordChapters = [
     "de": "ansprechen",
     "tag": "aktif",
     "tr": "birinin ilgisini çekmek",
+    "pattern": "etwas spricht jemanden (Akkusativ) an",
     "example": "Das Bild spricht mich nicht an.",
     "id": "cb96a029ec2563"
    },
@@ -11672,6 +11919,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "bir gruba kabul edilme",
     "plural": "die Aufnahmen (ör. fotoğraflar veya kayıtlar). Ünitede tekil kullanılır.",
+    "pattern": "die Aufnahme in etwas (Akkusativ)",
     "example": "Vielen Dank für die freundliche Aufnahme ins Team.",
     "id": "0e1128a0ae821f"
    },
@@ -11804,6 +12052,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "hak",
     "plural": "die Rechte",
+    "pattern": "das Recht auf etwas (Akkusativ) haben",
     "example": "Jedes Kind hat das Recht auf Bildung.",
     "id": "c4bb9d08315a7c"
    },
@@ -11921,6 +12170,7 @@ const wordChapters = [
     "de": "erfüllen",
     "tag": "aktif",
     "tr": "yerine getirmek",
+    "pattern": "eine Funktion erfüllen",
     "example": "Die Bücherei erfüllt eine wichtige Funktion im Stadtteil.",
     "id": "1c6d2def97c56d"
    },
@@ -11943,6 +12193,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "işlev, görev",
     "plural": "die Funktionen",
+    "pattern": "eine Funktion erfüllen",
     "example": "Welche Funktion hat dieser Knopf?",
     "id": "614002b938ccd4"
    },
@@ -11973,6 +12224,7 @@ const wordChapters = [
     "tag": "konu",
     "tr": "ders desteği, özel ders",
     "plural": "die Nachhilfen (ünitede tekil kullanılır).",
+    "pattern": "jemandem (Dativ) Nachhilfe geben",
     "example": "Nachhilfe geben",
     "id": "ac94d44207fdfd"
    },
@@ -12031,6 +12283,7 @@ const wordChapters = [
     "de": "spenden",
     "tag": "konu",
     "tr": "bağışlamak",
+    "pattern": "etwas für etwas (Akkusativ) spenden",
     "id": "126c654316a25f"
    },
    {
@@ -12052,6 +12305,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "Passiv",
     "tr": "edilgen çatıyı kuran yardımcı fiil",
+    "pattern": "werden + Partizip II (Passiv)",
     "example": "Er wird in Erster Hilfe ausgebildet.",
     "id": "98e43146a9677e"
    },
@@ -12060,6 +12314,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "seçim, seçenekler arasından tercih",
     "plural": "die Auswahlen (ünitede tekil kullanılır).",
+    "pattern": "eine Auswahl treffen",
     "example": "Bei diesen Angeboten fällt mir die Auswahl schwer.",
     "id": "3e7ac3a2742656"
    },
@@ -12202,6 +12457,10 @@ const wordChapters = [
    {
     "de": "die Zwetschge/Zwetschke",
     "tag": "tani",
+    "accept": [
+     "die Zwetschge",
+     "die Zwetschke"
+    ],
     "tr": "mürdüm eriği",
     "plural": "die Zwetschgen / die Zwetschken",
     "id": "1eb3a864c08974"
@@ -12259,6 +12518,7 @@ const wordChapters = [
     "de": "abmelden",
     "tag": "aktif",
     "tr": "kaydını silmek veya sildirmek",
+    "pattern": "jemanden / sich von etwas (Dativ) abmelden",
     "example": "Ich möchte meine Tochter vom Ferienkurs abmelden.",
     "id": "3838e16cce38ff"
    },
@@ -12281,6 +12541,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "für + A.",
     "tr": "sorumlu",
+    "pattern": "für jemanden / etwas (Akkusativ) verantwortlich sein",
     "example": "Wer ist für die Anmeldung verantwortlich?",
     "id": "072f762d600829"
    },
@@ -12288,6 +12549,7 @@ const wordChapters = [
     "de": "abstimmen",
     "tag": "aktif",
     "tr": "oylamak",
+    "pattern": "über etwas (Akkusativ) abstimmen",
     "example": "Wir stimmen morgen über den Vorschlag ab.",
     "id": "b9079279544a67"
    },
@@ -12295,6 +12557,7 @@ const wordChapters = [
     "de": "abziehen",
     "tag": "aktif",
     "tr": "çıkarmak, tutardan düşmek",
+    "pattern": "etwas von etwas (Dativ) abziehen",
     "example": "Von der Rechnung ziehen wir das Pfand ab.",
     "id": "dfe3daba2c33ec"
    },
@@ -12400,6 +12663,7 @@ const wordChapters = [
     "tag": "konu",
     "tr": "merkez, idare yeri",
     "plural": "die Sitze",
+    "pattern": "seinen Sitz an einem Ort (Dativ) haben",
     "example": "Die politische Vertretung hat ihren Sitz im Rathaus.",
     "id": "8ccd6f0a6a9a22"
    },
@@ -12450,6 +12714,7 @@ const wordChapters = [
     "de": "zulassen",
     "tag": "aktif",
     "tr": "izin vermek",
+    "pattern": "zulassen, dass …",
     "example": "Der kleine Raum lässt nur zehn Teilnehmer zu.",
     "id": "c25674f221789f"
    },
@@ -12514,6 +12779,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "bir şeye hakkı olma",
     "plural": "die Ansprüche",
+    "pattern": "Anspruch auf etwas (Akkusativ) haben",
     "example": "Die Angestellten haben Anspruch auf 30 Tage Urlaub.",
     "id": "abd9d6668a31a9"
    },
@@ -12573,12 +12839,14 @@ const wordChapters = [
     "tag": "konu",
     "tr": "ayrılma, çıkış",
     "plural": "die Ausstiege",
+    "pattern": "der Ausstieg aus etwas (Dativ)",
     "id": "5c14b9cccffe3e"
    },
    {
     "de": "befürchten",
     "tag": "aktif",
     "tr": "olacağından endişe etmek",
+    "pattern": "befürchten, dass …",
     "example": "Ich befürchte, dass wir den Anschluss verpassen.",
     "id": "ecb0188b009c2d"
    },
@@ -12586,6 +12854,7 @@ const wordChapters = [
     "de": "beitreten",
     "tag": "konu",
     "tr": "bir kuruluşa üye olmak",
+    "pattern": "einer Organisation (Dativ) beitreten",
     "id": "2554a7704ed0e5"
    },
    {
@@ -12628,6 +12897,7 @@ const wordChapters = [
     "de": "führen",
     "tag": "konu",
     "tr": "yürütmek (savaş)",
+    "pattern": "Krieg führen",
     "id": "5744f88a839df7"
    },
    {
@@ -12657,6 +12927,7 @@ const wordChapters = [
     "tag": "aktif",
     "cue": "+ G.",
     "tr": "zarfında, boyunca",
+    "pattern": "im Lauf + Genitiv",
     "example": "Im Lauf der Zeit hat sich viel geändert.",
     "id": "94cd0647969818"
    },
@@ -12777,6 +13048,7 @@ const wordChapters = [
     "de": "schließen",
     "tag": "aktif",
     "tr": "yapmak, akdetmek (sözleşme)",
+    "pattern": "mit jemandem (Dativ) einen Vertrag schließen",
     "example": "Wir haben einen Vertrag mit der Firma geschlossen.",
     "id": "a67dabe23c821a"
    },
@@ -12799,6 +13071,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "davranış, ilişki kurma biçimi",
     "plural": "Bu kullanımda tekil.",
+    "pattern": "der Umgang mit jemandem / etwas (Dativ)",
     "example": "Der respektvolle Umgang miteinander ist uns wichtig.",
     "id": "e4737a31537a2d"
    },
@@ -12827,6 +13100,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "iplik (deyimde düşüncenin akışı)",
     "plural": "die Fäden",
+    "pattern": "den Faden verlieren",
     "example": "Mitten im Vortrag habe ich den Faden verloren.",
     "id": "bd96d85ca3e230"
    },
@@ -12842,6 +13116,7 @@ const wordChapters = [
     "de": "ins Stocken kommen",
     "tag": "aktif",
     "tr": "duraklamak, takılmak",
+    "pattern": "beim Sprechen ins Stocken kommen",
     "example": "Beim letzten Satz bin ich kurz ins Stocken gekommen.",
     "id": "d695da38ff03f1"
    },
@@ -12850,6 +13125,7 @@ const wordChapters = [
     "tag": "aktif",
     "tr": "sunum, konuşma",
     "plural": "die Vorträge",
+    "pattern": "einen Vortrag über etwas (Akkusativ) halten",
     "example": "Morgen halte ich einen Vortrag über unsere Stadt.",
     "id": "be522d4f10fd7f"
    },

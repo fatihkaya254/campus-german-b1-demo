@@ -66,6 +66,7 @@ function trackPart(task, i, correct, helped, attempt, value) {
   t.first ??= {};
   if (first) {
     t.answers[i] = clean;
+    if (!clean) scheduleGrammarReview(task);
     if (!Object.hasOwn(t.first, i)) t.first[i] = clean;
     t.weakParts ??= {};
     t.weakParts[i] = !clean;
@@ -89,6 +90,7 @@ function trackSelf(task, state) {
   record.done = true;
   record.weak = criteria.some(([, met]) => !met);
   record.self = criteria;
+  if (record.weak) scheduleGrammarReview(task);
   saveReview("task:" + task.id, record);
 }
 
@@ -128,15 +130,32 @@ function rememberWork(key, label, href, pending) {
 
 function packSet(set) {
   return { order: set.order.map(t => t.id), index: set.index,
-    drafts: [...set.drafts].map(([task, s]) => [task.id, { ...s, ticks: [...s.ticks], helped: [...(s.helped || [])] }]) };
+    drafts: [...set.drafts].map(([task, s]) => [task.id, { ...s, ...(task.legacyCriteria ? {criteriaVersion: 2} : {}), ticks: [...s.ticks], helped: [...(s.helped || [])] }]) };
+}
+
+// An older edition can share a task ID with a rewritten question. Never lock a
+// previously accepted short answer into a task that now asks for a full sentence.
+function compatibleGrammarDraft(task, state) {
+  if (!task?.fields || !(task.lesson || grammarTopicByTask.has(task.id))) return true;
+  return state.values.length === task.fields.length && state.marks.every((mark, i) =>
+    mark !== "correct" || task.fields[i]?.answers.some(answer => exerciseAnswer(answer) === exerciseAnswer(state.values[i])));
 }
 
 function unpackSet(raw, available) {
   if (!raw || !raw.order.length) return null;
   const allowed = new Set(available.map(t => t.id));
   if (raw.order.some(id => !allowed.has(id))) return null;
-  const order = raw.order.map(id => courseTasks.get(id));
-  const drafts = new Map(raw.drafts.map(([id, s]) => [courseTasks.get(id), { ...s, ticks: new Set(s.ticks), helped: new Set(s.helped) }]));
+  const restored = new Set(raw.order);
+  const order = [...raw.order.map(id => courseTasks.get(id)), ...available.filter(task => !restored.has(task.id))];
+  const drafts = new Map();
+  for (const [id, s] of raw.drafts) {
+    const task = courseTasks.get(id);
+    if (!allowed.has(id) || !compatibleGrammarDraft(task, s)) continue;
+    const oldCriteria = task.legacyCriteria;
+    const ticks = oldCriteria && !s.criteriaVersion && s.ticks.every(i => i < oldCriteria.length)
+      ? s.ticks.flatMap(i => oldCriteria[i]) : s.ticks;
+    drafts.set(task, {...s, ticks: new Set(ticks), helped: new Set(s.helped)});
+  }
   return { order, drafts, index: Math.min(raw.index, order.length) };
 }
 
@@ -157,14 +176,15 @@ function persistExercise() {
   const session = moduleSessions.get(activeModule);
   saveReview("topic:" + activeModule.route, session.topic);
   const pending = activeSet.index < activeSet.order.length && !activeSet.order.every(t => exerciseDone(t, activeSet.drafts.get(t)));
-  rememberWork(key, activeModule.title + " · " + session.topic, location.hash, pending);
+  const label = activeModule.scoped || activeModule.title === session.topic ? activeModule.title : activeModule.title + " · " + session.topic;
+  rememberWork(key, label, location.hash, pending);
 }
 
 
 const scopedSets = new Map();
-function openScopedTopic(topic, difficult) {
-  const route = pathTo("konu-calismasi",{id:topic.id, zor:difficult ? 1 : ""});
-  const title = difficult ? topic.title + " · Tekrar" : topic.title;
+function openScopedTopic(topic, difficult, phraseRecall = false) {
+  const route = pathTo("konu-calismasi",{id:topic.id, zor:difficult ? 1 : "", ipucusuz:phraseRecall ? 1 : ""});
+  const title = topic.title + (difficult ? " · Tekrar" : phraseRecall ? " · İpucusuz" : "");
   let module = scopedSets.get(route);
   if (module) {
     const set = moduleSessions.get(module)?.sets.get(title);
@@ -176,6 +196,7 @@ function openScopedTopic(topic, difficult) {
   }
   if (!module) {
     let tasks = topic.tasks;
+    if (topic.group === "Redemittel" && !topic.contrast && !difficult) tasks = tasks.filter(task => !!task.phraseRecall === phraseRecall);
     const saved = readReview("set:" + route + "/" + title);
     if (saved && saved.index === saved.order.length) saveReview("set:" + route + "/" + title, null);
     if (difficult) {
@@ -187,7 +208,7 @@ function openScopedTopic(topic, difficult) {
       location.replace("#" + pathTo("konu", {id:topic.id}));
       return;
     }
-    module = {route, title, tasks, scoped:true};
+    module = {route, title, tasks, scoped:true, shuffle:topic.contrast};
     if(topic.caption)module.caption = difficult ? { ...topic.caption, tr: topic.caption.tr+" · Tekrar" } : topic.caption;
     scopedSets.set(route,module);
   }

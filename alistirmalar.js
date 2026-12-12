@@ -34,7 +34,7 @@ function openExerciseModule(route, scoped) {
   const heading = get("exercise-title");
   if (activeModule.caption) heading.replaceChildren(grammarCaption(activeModule.caption));
   else heading.textContent = activeModule.title;
-  get("topic-filter").closest(".exercise-tools").hidden = !!(activeModule.daily || activeModule.scoped);
+  get("topic-filter").closest(".exercise-tools").hidden = !!(activeModule.daily || activeModule.scoped || activeModule.singleTopic);
   if (activeModule.daily) {
     openDaily();
     return;
@@ -45,7 +45,7 @@ function openExerciseModule(route, scoped) {
     moduleSessions.set(activeModule, { topic: topics.includes(saved) || (!activeModule.sequential && saved === mixedTopic) ? saved : topics[0], sets: new Map() });
   }
   const filter = get("topic-filter");
-  if (!activeModule.sequential && !activeModule.scoped) topics.push(mixedTopic);
+  if (!activeModule.sequential && !activeModule.scoped && !activeModule.singleTopic) topics.push(mixedTopic);
   filter.replaceChildren(...topics.map(topic => new Option(topic, topic)));
   filter.value = moduleSessions.get(activeModule).topic;
   chooseExerciseSet();
@@ -58,7 +58,7 @@ function chooseExerciseSet(restart = false) {
   if (restart || !session.sets.has(session.topic)) {
     const tasks = mixed || activeModule.scoped ? activeModule.tasks : activeModule.tasks.filter(task => task.topic === session.topic);
     const restored = !restart && unpackSet(readReview(currentSetKey()), tasks);
-    session.sets.set(session.topic, restored || makeSet(tasks, mixed));
+    session.sets.set(session.topic, restored || makeSet(tasks, mixed || activeModule.shuffle));
   }
   activeSet = session.sets.get(session.topic);
   renderExercise();
@@ -126,6 +126,15 @@ function renderExercise() {
   const state = exerciseDraft(task);
   if (activeModule.sequential) get("task-next").disabled = !exerciseDone(task, state);
   get("task-material").lang = "de";
+  if (task.lesson) {
+    const lesson = el("details", undefined, "grammar-lesson");
+    lesson.lang = "tr";
+    const example = el("p", task.lesson.example);
+    example.lang = "de";
+    lesson.append(el("summary", "Kural ve örnek"), el("p", task.lesson.rule), example);
+    get("task-material").append(lesson);
+  }
+  if (task.passage) get("task-material").append(el("p", task.passage, "reading-passage"));
   if (task.mail) renderMail(task);
   if (task.clip && !renderListening(task, state)) return;
   if (state.round) renderTwoRounds(task, state);
@@ -141,13 +150,12 @@ function answerChoices(task, state, i, onEdit) {
   const part = task.fields[i];
   const group = el("fieldset", undefined, "answer-choices");
   group.append(el("legend", part.label));
-  if (!state.choiceOptions) {
-    // Redemittel distractors are sampled on load. Keep the same choices when a draft is resumed.
+  const saved = state.choiceOptions;
+  if (!saved || saved.length !== task.options.length || !saved.every(option => task.options.includes(option))) {
     state.choiceOptions = task.options.slice();
-    const previous = state.values[i];
-    if (previous && !state.choiceOptions.includes(previous)) {
-      const distractor = state.choiceOptions.findIndex(option => !part.answers.includes(option));
-      if (distractor >= 0) state.choiceOptions[distractor] = previous;
+    if (state.values[i] && !task.options.includes(state.values[i])) {
+      state.values[i] = "";
+      state.marks[i] = "";
     }
   }
   for (const option of state.choiceOptions) {
@@ -210,6 +218,7 @@ function renderClosedTask(task, state) {
       if (empty) parts.push(empty + " alan boş.");
       if (wrong) parts.push(task.hint || "İşaretli alanı düzeltip tekrar kontrol et.");
     }
+    if (task.explanation && (complete || state.reveal) && !parts.includes(task.explanation)) parts.push(task.explanation);
     const message = parts.join(" ");
     if (feedback.textContent !== message) feedback.textContent = message;
     check.hidden = complete;
@@ -286,14 +295,17 @@ function renderClosedTask(task, state) {
         const helped = state.helped?.has(i);
         if (task.lexId) logWord(task.lexId, state.attempt, true, correct, helped, state.values[i]);
         else {
-          recordReview(part.reviewId, correct, helped);
+          if (!task.syntaxTopic) recordReview(part.reviewId, correct, helped);
           const target = activeModule.daily && reviewTargets.get(part.reviewId);
           trackPart(target ? target.task : task, target ? target.i : i, correct, helped, state.attempt, state.values[i]);
         }
       }
       return correct ? "correct" : "wrong";
     });
-    if (activeModule.daily && state.marks.every(mark => mark === "correct")) finishDailyCard(task.fields[0].reviewId);
+    if (activeModule.daily && state.marks.every(mark => mark === "correct")) {
+      if (task.syntaxTopic) completeGrammarReview(task, state);
+      finishDailyCard(task.fields[0].reviewId);
+    }
     if (task.clip && !task.options && !hadListeningReview && state.values.some(v => v.trim())) {
       state.listeningReviewed = true;
       get("task-material").querySelector("audio")?.pause();
@@ -311,6 +323,10 @@ function renderClosedTask(task, state) {
     get("task-response").querySelector("input, textarea").focus();
   });
   const reveal = exerciseButton("Cevapları göster", () => {
+    if (activeModule.daily && dailySession.day !== studyDay()) {
+      openDaily();
+      return;
+    }
     state.reveal = !state.reveal;
     if (state.reveal) {
       state.helped ??= new Set();
@@ -320,7 +336,10 @@ function renderClosedTask(task, state) {
         if (task.lexId) {
           state.attempt ??= "daily-" + studyDay() + "-" + part.reviewId;
           logWord(task.lexId, state.attempt, true, false, true);
-        } else exposeReviewAnswer(part.reviewId);
+        } else {
+          if (!task.syntaxTopic) exposeReviewAnswer(part.reviewId);
+          scheduleGrammarReview(task);
+        }
       });
     }
     updateFeedback();

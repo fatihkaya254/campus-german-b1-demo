@@ -7,16 +7,31 @@
   <title>Çalışma modülleri · Campus German B1</title>
   <link rel="stylesheet" href="moduller.css">
   <script src="verben.js" defer></script>
+  <script src="ogretmen-fiilleri.js" defer></script>
   <script src="alistirma-verileri.js" defer></script>
+  <script src="sinav-provalari.js" defer></script>
   <script src="tekrar.js" defer></script>
   <script src="atolyeler.js" defer></script>
   <script src="alistirmalar.js" defer></script>
   <script src="kelime-destesi.js" defer></script>
   <script src="kelime-ogren.js" defer></script>
   <script src="konu-kaynaklari.js" defer></script>
+  <script src="kelime-kullanimi.js" defer></script>
+  <script src="iletisim-ayrim.js" defer></script>
   <script src="mufredat.js" defer></script>
+  <script src="gramer-pratik-1-3.js" defer></script>
+  <script src="gramer-pratik-4-6.js" defer></script>
+  <script src="gramer-pratik-7-10.js" defer></script>
+  <script src="gramer-ayrim-1-3.js" defer></script>
+  <script src="gramer-ayrim-4-6.js" defer></script>
+  <script src="gramer-ayrim-7-10.js" defer></script>
+  <script src="gramer-ayrim-kapiteller.js" defer></script>
   <script src="gramer-konulari.js" defer></script>
   <script src="ilerleme.js" defer></script>
+  <script src="genel-sorular-1-3.js" defer></script>
+  <script src="genel-sorular-4-6.js" defer></script>
+  <script src="genel-sorular-7-10.js" defer></script>
+  <script src="genel-deneme.js" defer></script>
   <script src="panel.js" defer></script>
   <script src="yedek.js" defer></script>
   <script src="cihazlar.js" defer></script>
@@ -52,9 +67,12 @@
     </section>
     <section id="word-learn" hidden>
       <a class="back-link" href="#moduller">Alıştırmalara dön</a>
-      <h1 tabindex="-1">Kelime öğren</h1>
-      <div class="exercise-tools"><label for="word-chapter">Ünite</label><select id="word-chapter" lang="de"></select></div>
-      <article class="exercise-sheet" aria-labelledby="word-prompt">
+      <header class="word-heading">
+        <h1 tabindex="-1">Kelime öğren</h1>
+        <p id="word-collection-size" hidden></p>
+      </header>
+      <div id="word-picker"></div>
+      <article id="word-exercise" class="exercise-sheet" aria-labelledby="word-prompt" hidden>
         <p id="word-progress" class="exercise-meta"></p>
         <h2 tabindex="-1" id="word-prompt"></h2>
         <p id="word-instruction"></p>
@@ -66,9 +84,18 @@
     <section id="practice" hidden>
       <a class="back-link" href="#moduller">Alıştırmalara dön</a>
       <h1 tabindex="-1">Fiil çekim tablosu</h1>
+      <div class="exercise-tools">
+        <label for="verb-mode">Çalışma biçimi</label>
+        <select id="verb-mode">
+          <option value="all">Şahıslara göre tam tablo</option>
+          <option value="basic">Öğretmenin listesi · üç temel biçim</option>
+        </select>
+      </div>
       <div class="practice-layout">
         <nav class="verb-nav" aria-label="Çalışılacak fiiller">
           <h2>Fiiller</h2>
+          <label for="verb-search" class="visually-hidden">Fiil ara</label>
+          <input type="search" id="verb-search" placeholder="Fiil ara" autocomplete="off">
           <button type="button" class="skip-table" id="skip-verbs">Tabloya geç</button>
           <ul id="verb-list" lang="de"></ul>
         </nav>
@@ -78,7 +105,7 @@
               <div><h2 class="verb-title" id="verb-title" lang="de"></h2><label for="verb">Çalışılacak fiil</label><select lang="de" id="verb"></select><p id="meaning"></p></div>
               <div class="counter"><strong id="filled">0 / 24</strong><span>hücre dolu</span></div>
             </div>
-            <p class="instruction" lang="de">Ergänze die Verbformen ohne Pronomen. Schreibe im Perfekt das Hilfsverb mit. Verwende im Konjunktiv II die einfache Form.</p>
+            <p id="verb-instruction" class="instruction" lang="de">Ergänze die Verbformen ohne Personalpronomen. Schreibe im Perfekt das Hilfsverb mit. Verwende im Konjunktiv II die einfache Form.</p>
             <p id="modal-note" class="modal-note" hidden>Modal fiilin Perfekt biçimini, yanında başka bir mastar olmadan yaz.</p>
             <table aria-label="Şahsa ve zamana göre fiil çekimleri">
               <thead><tr><th scope="col">Şahıs</th><th scope="col">Präsens</th><th scope="col">Präteritum</th><th scope="col">Perfekt</th><th scope="col">Konjunktiv II <small>(Gegenwart)</small></th></tr></thead>
@@ -89,6 +116,8 @@
               <div class="actions">
                 <button type="button" class="button primary" id="check">Tüm tabloyu kontrol et</button>
                 <button type="button" class="button primary" id="again" hidden>Yeniden çalış</button>
+                <button type="button" class="button secondary" id="full-verb" hidden>Tüm şahısları çalış</button>
+                <button type="button" class="button secondary" id="next-verb" hidden>Sıradaki fiil</button>
                 <button type="button" class="button secondary" id="reveal" aria-pressed="false">Cevapları göster</button>
               </div>
             </div>
@@ -100,6 +129,7 @@
     <section id="exercises" hidden>
       <a class="back-link" href="#moduller">Alıştırmalara dön</a>
       <h1 tabindex="-1" id="exercise-title"></h1>
+      <a id="related-contrast" class="text-link" hidden></a>
       <div class="exercise-tools">
         <label for="topic-filter">Çalışma seti</label>
         <select id="topic-filter"></select>

@@ -2,10 +2,10 @@
 
 // Bump the release name whenever the application files change.
 const prefix = "campus-b1-" + new URL(self.registration.scope).pathname + "-";
-const cacheName = prefix + "unite-20261212-1";
-const assets = ["./","moduller.css","verben.js","alistirma-verileri.js","tekrar.js","atolyeler.js",
-  "alistirmalar.js","kelime-destesi.js","kelime-ogren.js","konu-kaynaklari.js","mufredat.js","gramer-konulari.js","ilerleme.js",
-  "panel.js","yedek.js","cihazlar.js","moduller.js","sesler/arkadas.mp3","sesler/istasyon.mp3","sesler/randevu.mp3"];
+const cacheName = prefix + "genel-deneme-20261212-1";
+const assets = ["./","moduller.css","kelime-kitabi.webp","verben.js","ogretmen-fiilleri.js","sinav-provalari.js","kelime-kullanimi.js","alistirma-verileri.js","tekrar.js","atolyeler.js",
+  "alistirmalar.js","kelime-destesi.js","kelime-ogren.js","konu-kaynaklari.js","iletisim-ayrim.js", "mufredat.js","gramer-pratik-1-3.js", "gramer-pratik-4-6.js", "gramer-pratik-7-10.js", "gramer-ayrim-1-3.js", "gramer-ayrim-4-6.js", "gramer-ayrim-7-10.js", "gramer-ayrim-kapiteller.js", "gramer-konulari.js","ilerleme.js",
+  "genel-sorular-1-3.js","genel-sorular-4-6.js","genel-sorular-7-10.js","genel-deneme.js","panel.js","yedek.js","cihazlar.js","moduller.js","sesler/arkadas.mp3","sesler/istasyon.mp3","sesler/randevu.mp3","sesler/praxis-befund.mp3","sesler/bahnhof-ersatzbus.mp3","sesler/nachricht-schluessel.mp3"];
 const urls = new Set(assets.map(name=>new URL(name,self.registration.scope).href));
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{

@@ -1,6 +1,6 @@
 "use strict";
 
-const panelPages = { ozet: "Çalışma masam", kelimelerim: "Kelime defterim", konular: "Konular", kapiteller: "Üniteler", yedek: "Profilim" };
+const panelPages = { "genel-deneme": generalExamTitle, ozet: "Çalışma masam", kelimelerim: "Kelime defterim", konular: "Konular", kapiteller: "Üniteler", yedek: "Profilim" };
 function el(tag, text, cls) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -57,37 +57,60 @@ function topicStats(tasks) {
 }
 function resumeItem() {
   const saved = (readReview("resume") || []).find(item=>item.key!=="daily" || readReview("batch")?.day===studyDay());
-  if (saved) return saved;
+  if (saved) {
+    const legacy = /^learn\.v1\.(\d)$/u.exec(saved.key);
+    return legacy ? {...saved, href: "#" + wordPickerPath(Number(legacy[1]) + 1, "karma")} : saved;
+  }
   for (let i=0; i<wordChapters.length; i++) {
-    if (readReview("learn.v1." + i)?.round?.queue.length) return { href: "#kelime-ogren?c=" + (i+1), label: "Kelime öğren · Kapitel " + (i+1) };
+    if (readReview("learn.v1." + i)?.round?.queue.length) return { href: "#" + wordPickerPath(i + 1, "karma"), label: "Kelime öğren · Kapitel " + (i+1) };
   }
   const batch=readReview("batch");
   if(batch?.day===studyDay()&&batch.completed.length>0&&batch.completed.length<batch.ids.length)return {href:"#bugunku-tekrar",label:"Bugünkü tekrar"};
   return null;
 }
 function currentDueCount() {
-  return courseWords.filter(w => effectiveWordDue(wordProgress(w.id)) <= studyDay()).length +
-    [...reviewTargets.keys()].filter(id => readReview(id)?.due <= studyDay()).length;
+  const day = studyDay();
+  const grammar = new Set(dueGrammarReviews(day).map(card => card.id));
+  const batch = readReview("batch");
+  function due(id) {
+    if (id.startsWith("syntax/")) return grammar.has(id);
+    if (id.startsWith("lex/")) return effectiveWordDue(wordProgress(id.slice(4))) <= day;
+    const task = reviewTargets.get(id)?.task;
+    return dailyDueDate(id, readReview(id), task?.topic === "Artikel ve çoğul" ? task.wordId : null) <= day;
+  }
+  if (batch?.day === day) return batch.ids.filter(id => !batch.completed.includes(id) && due(id)).length;
+  let count = grammar.size;
+  if (count < 10) for (const word of courseWords) {
+    if (effectiveWordDue(wordProgress(word.id)) <= day && ++count === 10) break;
+  }
+  if (count < 10) for (const id of reviewTargets.keys()) {
+    if (due(id) && ++count === 10) break;
+  }
+  return Math.min(10, count);
 }
 const practiceAreas = [
   {id:"kelime", title:"Kelime", note:"Anlam, artikel, çoğul ve kelime kullanımı", modules:[
     ["kelime-ogren","Kelime öğren","Önce anlamı seç, sonra Almancasını yaz."],
     ["kelimeyi-kullan","Kelimeyi kullan","Artikeli, çoğulu, edatı veya ayrılabilir öneki tamamla."]]},
-  {id:"gramer", title:"Dilbilgisi", note:"Kapitel sırasıyla kurallar ve konu alıştırmaları", modules:[
+  {id:"gramer", title:"Dilbilgisi", note:"Benzer yapıları ayırt etme ve cümle kurma", modules:[
+    ["kapitel-karma","Kapitel 7–9 · Karma prova","15 yeni cümlede hangi yapıyı kullanacağını sen seç."],
     ["fiil-tablosu","Fiil çekim tablosu","Bir fiili altı şahısta çekimle ve cevapları birlikte kontrol et."],
     ["cumleyi-tamamla","Cümleyi tamamla","Cümledeki eksik eki, zamiri veya sözcüğü yaz."],
     ["cumleyi-yeniden-kur","Cümleyi yeniden kur","Cümleleri dönüştür, birleştir veya olumsuzlaştır."]]},
   {id:"iletisim", title:"Konuşma ve yazma", note:"Görüş bildirme, Redemittel ve e-posta", modules:[
     ["duruma-cevap-ver","Duruma cevap ver","Bir durum hakkında konuş veya kısa bir metin yaz."],
     ["eposta-atolyesi","E-posta düzeltme atölyesi","Bir taslağı düzelt ve kibar bir rica yaz."]]},
+  {id:"okuma", title:"Okuma", note:"Duyuru ve mesajları anla, yanıtlarını tamamla.", modules:[
+    ["lesen-sprachbausteine","Lesen und Sprachbausteine","Duyuruları ve kurs mesajını oku, ayrıntıları bul ve yanıtı tamamla."]]},
   {id:"dinleme", title:"Dinleme", note:"Almanca kayıt, ana fikir ve ayrıntılar", modules:[
     ["dinle-ve-coz","Dinle ve çöz","Bir mesajı veya anonsu dinle, ardından soruları cevapla."]]}
 ];
-const dailyExercise = ["bugunku-tekrar","Bugünkü tekrar","En fazla on soruda kelimeleri ve fiilleri hatırla."];
+const dailyExercise = ["bugunku-tekrar","Bugünkü tekrar","Zamanı gelen kelimeleri, fiilleri ve dilbilgisi konularını çalış."];
 const areaPaths={
   kelime:"M3 5.5c3-.9 6-.6 9 1.5 3-2.1 6-2.4 9-1.5V18c-3-.9-6-.6-9 1.5-3-2.1-6-2.4-9-1.5z M12 7v12",
   gramer:"M4 5h16v14H4z M4 10h16 M10 10v9",
   iletisim:"M3 4h13v10H8l-4 3v-3H3z M9 17v2h7l4 3v-3h1V9h-2",
+  okuma:"M3 5h8l1 2 1-2h8v14h-8l-1 1-1-1H3z M12 7v12",
   dinleme:"M4 14v-3a8 8 0 0 1 16 0v3 M4 12h3v7H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 1-2z M20 12h-3v7h2a2 2 0 0 0 2-2v-3a2 2 0 0 0-1-2z"
 };
 function areaIcon(id){
@@ -102,11 +125,12 @@ function practiceMenu(areaId) {
   sectionEl.querySelector("h1").textContent=area?.title || "Alıştırmalar";
   sectionEl.querySelector(".back-link").hidden=!area;
   menu.replaceChildren();
+  if (!area || area.id === "gramer") menu.append(detailRow(generalExamTitle, "20 gramer sorusu ve 10 iletişim durumu", "genel-deneme"));
   for(const group of area?[area]:practiceAreas){
     const block=el("section",undefined,"exercise-group");
     if(!area)block.append(el("h2",group.title));
-    if(group.id==="gramer")block.append(detailRow("Kapitel’e göre dilbilgisi","Üniteyi ve çalışacağın yapıyı seç.",pathTo("konular",{alan:"Grammatik"})));
-    for(const [route,title,desc] of group.modules)block.append(detailRow(title,desc,pathTo(route,{alan:group.id,basla:route==="kelime-ogren"?1:undefined})));
+    if(group.id==="gramer")block.append(detailRow("Karışık dilbilgisi alıştırmaları","Bir Kapitel seç ve cümleye hangi yapının uyduğuna karar ver.",pathTo("konular",{alan:"Grammatik"})));
+    for(const [route,title,desc] of group.modules)block.append(detailRow(title,desc,pathTo(route,{alan:group.id})));
     if(area?.id==="iletisim")block.append(link("Redemittel kalıplarını incele",pathTo("konular",{alan:"Redemittel"}),"text-link"));
     menu.append(block);
   }
@@ -116,11 +140,9 @@ function practiceMenu(areaId) {
 }
 function showOverview(root) {
   const due=currentDueCount(), resume=resumeItem();
-  const nextChapter=wordChapters.findIndex(c=>c.words.some(w=>{const s=wordProgress(w.id);return s.mark!=="known" && (s.level||0)<2;}));
-  const ch=nextChapter<0?1:nextChapter+1;
   const title=resume ? "Kaldığın alıştırma" : "Sıradaki alıştırman";
   const next=section(title);next.classList.add("next-practice");
-  const topic=resume?.label || (due ? dailyExercise[1] : "Kelime turu · "+wordChapters[ch-1].title);
+  const topic=resume?.label || (due ? dailyExercise[1] : "Kelime çalışması");
   const nextTitle=el("p",topic,"next-title");
   if(resume?.href.startsWith("#konu-calismasi?")){
     const params=new URLSearchParams(resume.href.split("?")[1]);
@@ -128,15 +150,16 @@ function showOverview(root) {
     if(caption)nextTitle.replaceChildren(grammarCaption(caption));
   }
   next.append(nextTitle);
-  if(!resume)next.append(el("p",due?due+" kelime veya fiil alanının tekrar zamanı geldi.":"Ünite "+ch+" · En fazla 5 kelimenin anlamını seç, sonra Almancasını yaz.","next-detail"));
-  const target=resume?.href.slice(1) || (due?dailyExercise[0]:pathTo("kelime-ogren",{c:ch,basla:1}));
-  next.append(link(resume?"Kaldığım yerden devam et":due?"Tekrara başla":"Kelime turuna başla",target,"button primary"));
+  if(!resume)next.append(el("p",due?"Bugünkü turda "+due+" alıştırmanın tekrar zamanı geldi.":"Bir Kapitel ve kelime grubu seç. Her turda en fazla beş kelime çalış.","next-detail"));
+  const target=resume?.href.slice(1) || (due?dailyExercise[0]:wordPickerPath());
+  next.append(link(resume?"Kaldığım yerden devam et":due?"Tekrara başla":"Kapitel seç",target,"button primary"));
   const areas=section("Ne çalışmak istersin?");areas.classList.add("area-picker");
   for(const group of practiceAreas){
     const target=group.modules.length===1 ? pathTo(group.modules[0][0],{alan:group.id}) : pathTo("moduller",{alan:group.id});
     const row=detailRow(group.title,group.note,group.id==="gramer"?pathTo("konular",{alan:"Grammatik"}):target);
     row.dataset.area=group.id;row.prepend(areaIcon(group.id));areas.append(row);
   }
+  areas.append(detailRow(generalExamTitle, "30 soru · Sonuçları tur sonunda gör", "genel-deneme"));
   areas.append(link("Tüm alıştırmaları gör","moduller","text-link"));
   const tools=section("Kelime defterim");
   const weak=courseWords.filter(w=>wordProgress(w.id).weak).length;
@@ -145,12 +168,14 @@ function showOverview(root) {
   if(unknown)tools.append(detailRow("Bilmediklerim",unknown+" kelime","kelimelerim?isaret=unknown"));
   if(weak)tools.append(detailRow("Zorlandıklarım",weak+" kelime","kelimelerim?durum=weak"));
   const units=section("Üniteden çalış");
-  const selector=labeledSelect("Ünite seç",chapterChoices().slice(1),ch,updateUnit);
-  const unitLink=link("Üniteyi aç",pathTo("kapiteller",{c:ch}),"button secondary");
+  const firstUnfinished = wordChapters.findIndex(chapter => chapter.words.some(word => !knowsWord(word)));
+  const initialChapter = Math.max(0, firstUnfinished) + 1;
+  const selector=labeledSelect("Ünite seç",chapterChoices().slice(1),initialChapter,updateUnit);
+  const unitLink=link("Üniteyi aç",pathTo("kapiteller",{c:initialChapter}),"button secondary");
   function updateUnit(n){unitLink.href="#"+pathTo("kapiteller",{c:n});}
   units.append(selector,unitLink);
   const aside=el("aside",undefined,"study-aside");aside.append(units,tools);
-  const progressTopics=[...[...courseTopics.values()].filter(t=>t.group!=="Grammatik" || !t.chapter), ...grammarLeaves.values()];
+  const progressTopics=[...[...courseTopics.values()].filter(t=>t.group!=="Grammatik" || !t.chapter || t.contrast), ...grammarLeaves.values()];
   const difficult=progressTopics.map(t=>[t,topicStats(t.tasks).weak]).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]).slice(0,3);
   if(difficult.length){
     const repeats=section("Tekrar edilecek konular");
@@ -204,6 +229,7 @@ function showWords(root, q) {
       summary.append(term,el("span",w.tr));details.append(summary);
       if(w.plural)details.append(el("p","Çoğul / kullanım · "+w.plural));
       if(w.cue)details.append(el("p",w.cue));
+      if(w.pattern)details.append(el("p","Kalıp · "+w.pattern));
       if(w.example)details.append(el("p",w.example));
       row.append(details,el("p","Kapitel "+w.chapter+" · "+levels[state.level||0]+(state.weak?" · Zorlandın":"")));
       const marks=el("div",undefined,"word-marks");
@@ -241,6 +267,7 @@ function startFilteredWords(rows) {
 }
 
 function topicRow(t) {
+  if (t.contrast) return grammarTopicRow(t, "Karışık çalışma · " + t.tasks.length + " görev");
   const s=topicStats(t.tasks);
   return detailRow(t.title,s.done+" / "+t.tasks.length+" görev · "+(t.chapter?"Kapitel "+t.chapter:"Genel B1")+(s.weak?" · "+s.weak+" tekrar":""),pathTo("konu",{id:t.id}));
 }
@@ -254,7 +281,7 @@ function grammarCaption({de,tr}) {
   return caption;
 }
 function grammarTopicRow(topic,note,unit) {
-  const row=link("",pathTo("konu",{id:topic.id,unite:unit}),"grammar-topic");
+  const row=link("",pathTo(topic.contrast ? "konu-calismasi" : "konu",{id:topic.id,unite:unit}),"grammar-topic");
   row.append(grammarCaption(topic.caption));
   const progress=topicStats(topic.tasks);
   const status=note || (progress.weak ? progress.weak+" tekrar" : progress.done ? progress.done+"/"+topic.tasks.length+" tamamlandı" : "");
@@ -263,6 +290,16 @@ function grammarTopicRow(topic,note,unit) {
 }
 function grammarGroups(chapter, headingLevel, unit) {
   const groups=el("div",undefined,"grammar-groups");
+  const mixed = contrastTopics.filter(t => t.chapter === chapter);
+  const heading = el(headingLevel, "Karışık alıştırmalar");
+  groups.append(heading);
+  for (const t of mixed) {
+    const progress = topicStats(t.tasks);
+    const status = progress.done + "/" + t.tasks.length + " tamamlandı" + (progress.weak ? " · " + progress.weak + " tekrar" : "");
+    groups.append(grammarTopicRow(t, status, unit));
+  }
+  const drills = el("details", undefined, "grammar-drills");
+  drills.append(el("summary", "Tek bir yapıya odaklan"));
   for(const family of familiesByChapter.get(chapter) || []){
     const group=el("section",undefined,"grammar-family");
     const list=el("ul");
@@ -271,8 +308,11 @@ function grammarGroups(chapter, headingLevel, unit) {
     }
     const heading=el(headingLevel);
     heading.append(grammarCaption(courseTopics.get(family.source).caption));
-    group.append(heading,list);groups.append(group);
+    group.append(heading,list);drills.append(group);
   }
+  const extras=[...courseTopics.values()].filter(t=>t.chapter===chapter && t.group==="Grammatik" && !t.contrast && !grammarFamilies.some(f=>f.source===t.id));
+  for (const t of extras) drills.append(grammarTopicRow(t, undefined, unit));
+  groups.append(drills);
   return groups;
 }
 function grammarTimeline(selected) {
@@ -303,10 +343,16 @@ function showTopics(root,q) {
       const chapter=q.get("c");
       if(chapter!=="0")list.append(grammarTimeline(Number(chapter)));
       const general=ts.filter(t=>!t.chapter);
-      if(general.length){
+      const generalGroups = [
+        [{de:"Verbkonjugation", tr:"Üniteler arası fiil çekimi"}, general.filter(t=>t.tasks[0]?.moduleRoute==="fiil-tablosu")],
+        [{de:"Weitere Grammatikthemen", tr:"Ek dilbilgisi konuları"}, general.filter(t=>t.tasks[0]?.moduleRoute!=="fiil-tablosu")]
+      ];
+      for (const [caption, topics] of generalGroups) {
+        if (!topics.length) continue;
         const block=section("");
-        block.firstChild.append(grammarCaption({de:"Verbkonjugation",tr:"Üniteler arası fiil çekimi"}));
-        general.forEach(t=>block.append(grammarTopicRow(t,topicStats(t.tasks).done+"/"+t.tasks.length+" görev")));list.append(block);
+        block.firstChild.append(grammarCaption(caption));
+        topics.forEach(t=>block.append(grammarTopicRow(t,topicStats(t.tasks).done+"/"+t.tasks.length+" görev")));
+        list.append(block);
       }
       continue;
     }
@@ -325,12 +371,21 @@ function showTopic(root,topic,unit) {
     el("p",s.done+" / "+topic.tasks.length+" görev tamamlandı · "+(topic.tasks.some(task=>task.fields)?accuracy(s.right,s.total):"Öz değerlendirme")));
   if(topic.form && topic.form!==topic.caption?.de){const form=el("p",topic.form,"grammar-detail-form");form.lang="de";root.append(form);}
   const family=grammarFamilies.find(group=>group.source===topic.id);
-  if(family){const block=section("Alt konular");family.topics.forEach(t=>block.append(grammarTopicRow(t)));root.append(block);}
+
   if(topic.rule)root.append(el("p",topic.rule,"topic-rule"));
   const actions=el("div",undefined,"actions");
-  actions.append(link("Konuyu çalış",pathTo("konu-calismasi",{id:topic.id,unite:chapterReturn ? unit : undefined}),"button primary"));
+  const practiceParams={id:topic.id,unite:chapterReturn ? unit : undefined};
+  const phraseTopic=topic.group==="Redemittel" && !topic.contrast;
+  const related = primaryContrastFor(topic);
+  if (related) {
+    actions.append(link("Karışık çalış · " + related.caption.de, pathTo("konu-calismasi", { id: related.id, unite: chapterReturn ? unit : undefined }), "button primary"));
+  }
+  const actionLabel = phraseTopic ? "Kalıplarla çalış" : topic.contrast ? "Karışık çalış" : related ? "Bu konuya odaklan" : "Konuyu çalış";
+  actions.append(link(actionLabel,pathTo("konu-calismasi",practiceParams),related ? "button secondary" : "button primary"));
+  if(phraseTopic)actions.append(link("İpucusuz cümle kur",pathTo("konu-calismasi",{...practiceParams,ipucusuz:1}),"button secondary"));
   if(s.weak)actions.append(link("Zorlandıklarımı çalış ("+s.weak+")",pathTo("konu-calismasi",{id:topic.id,zor:1,unite:chapterReturn ? unit : undefined}),"button secondary"));
   root.append(actions);
+  if(family){const block=section("Alt konular");family.topics.forEach(t=>block.append(grammarTopicRow(t,undefined,unit)));root.append(block);}
   for(const r of topic.references) {
     const details=el("details",undefined,"phrase-ref");details.append(el("summary",r.phrase),el("p",r.purpose+" · "+r.register),el("p",r.syntax),el("p",r.example));root.append(details);
   }
@@ -351,9 +406,7 @@ function unitWordPractice(chapter, words, learned) {
   const block=section("Kelime çalışması");
   block.classList.add("unit-words");
   const progress=el("p","Yazabildiğim kelimeler · "+learned+" / "+words.length,"unit-progress");
-  const resume=readReview("learn.v1."+(chapter-1))?.round?.queue.length;
-  const start=link(resume ? "Kelime turuna devam et" : "Kelime turuna başla",
-    pathTo("kelime-ogren",{c:chapter,basla:1,unite:chapter}),"button primary");
+  const start=link("Kelime grubu seç", wordPickerPath(chapter, undefined, chapter), "button primary");
   const tools=el("div",undefined,"unit-word-links");
   const listParams={c:chapter,unite:chapter};
   tools.append(link("Kelime listesi",pathTo("kelimelerim",listParams),"text-link"));
@@ -365,6 +418,7 @@ function unitWordPractice(chapter, words, learned) {
 
 function unitTopicSections(chapter,topics,expanded) {
   const block=section("Ünite konuları");
+  if(chapter>=7 && chapter<=9)block.append(detailRow("Kapitel 7–9 · Karma prova","15 soruluk sınıf kâğıdı biçimi",pathTo("kapitel-karma",{alan:"gramer"})));
   block.classList.add("unit-topics");
   for(const [group,de,tr] of unitSections){
     const members=topics.filter(t=>t.group===group);
@@ -378,6 +432,11 @@ function unitTopicSections(chapter,topics,expanded) {
     const body=el("div",undefined,"unit-section-body");
     if(group==="Grammatik")body.append(grammarGroups(chapter,"h3",chapter));
     else for(const t of members){
+      if(t.contrast){
+        const s=topicStats(t.tasks);
+        body.append(grammarTopicRow(t,"Karışık çalışma · "+s.done+"/"+t.tasks.length+" tamamlandı",chapter));
+        continue;
+      }
       const stats=topicStats(t.tasks);
       const note=stats.done+"/"+t.tasks.length+" görev tamamlandı"+(stats.weak?" · "+stats.weak+" tekrar":"");
       body.append(detailRow(t.title,note,pathTo("konu",{id:t.id,unite:chapter})));
@@ -387,7 +446,7 @@ function unitTopicSections(chapter,topics,expanded) {
   }
   block.addEventListener("toggle",()=>{
     if(!block.isConnected || location.hash.split("?")[0]!=="#kapiteller")return;
-    const open=block.querySelector("details[open]");
+    const open=block.querySelector(".unit-section[open]");
     const hash="#"+pathTo("kapiteller",{c:chapter,bolum:open?.dataset.group});
     if(location.hash!==hash)history.replaceState(null,"",hash);
   },true);
@@ -435,6 +494,7 @@ function renderPanel(route,q) {
   else if(route==="konular")showTopics(root,q);
   else if(route==="konu"&&topic)showTopic(root,topic,Number(q.get("unite")));
   else if(route==="kapiteller")showChapters(root,q);
+  else if(route==="genel-deneme")showGeneralExam(root);
   else if(route==="yedek")showBackup(root);
   else showOverview(root,q);
 }
