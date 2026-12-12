@@ -188,13 +188,16 @@ get("reveal").addEventListener("click", () => {
 function showRoute(moveFocus) {
   get("task-material").querySelector("audio")?.pause();
   const route = location.hash.slice(1);
+  const learning = route === "kelime-ogren";
+  get("word-learn").hidden = !learning;
+  if (learning) openWordLearning();
   const practice = route === "fiil-tablosu";
   const exercise = Object.hasOwn(exerciseModules, route);
   get("exercises").hidden = !exercise;
   if (exercise) openExerciseModule(route);
   get("practice").hidden = !practice;
-  get("home").hidden = practice || exercise;
-  const title = document.querySelector(practice ? "#practice h1" : exercise ? "#exercise-title" : "#home h1");
+  get("home").hidden = practice || exercise || learning;
+  const title = document.querySelector(learning ? "#word-learn h1" : practice ? "#practice h1" : exercise ? "#exercise-title" : "#home h1");
   document.title = title.textContent + " · Campus German B1";
   if (moveFocus) {
     title.focus({ preventScroll: true });

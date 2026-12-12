@@ -11,6 +11,8 @@
   <script src="tekrar.js" defer></script>
   <script src="atolyeler.js" defer></script>
   <script src="alistirmalar.js" defer></script>
+  <script src="kelime-destesi.js" defer></script>
+  <script src="kelime-ogren.js" defer></script>
   <script src="moduller.js" defer></script>
 </head>
 <body>
@@ -25,6 +27,7 @@
       <nav aria-label="Çalışma modülleri"><ul class="module-list">
         <li><a href="#bugunku-tekrar"><strong>Bugünkü tekrar</strong><span>Günü gelen fiil ve kelimeleri en fazla on soruda hatırla.</span></a></li>
         <li><a href="#fiil-tablosu"><strong>Fiil çekim süper tablosu</strong><span>16 fiili altı şahısta çekimle, dört biçimi birlikte kontrol et.</span></a></li>
+        <li><a href="#kelime-ogren"><strong>Kelime öğren</strong><span>Kapitel kelimelerinin anlamını seç, sonra Almancasını hatırlayıp yaz.</span></a></li>
         <li><a href="#kelimeyi-kullan"><strong>Kelimeyi kullan</strong><span>İsimlerin artikel ve çoğullarını, fiillerin edat ve öneklerini yaz.</span></a></li>
         <li><a href="#cumleyi-tamamla"><strong>Cümleyi tamamla</strong><span>Boşlukları bağlama uygun ek, zamir veya sözcükle doldur.</span></a></li>
         <li><a href="#cumleyi-yeniden-kur"><strong>Cümleyi yeniden kur</strong><span>Cümleleri dönüştür, birleştir veya istenen ögeyi olumsuzlaştır.</span></a></li>
@@ -32,6 +35,19 @@
         <li><a href="#dinle-ve-coz"><strong>Dinle ve çöz</strong><span>Bir mesajı veya anonsu dinle, ana fikri ve ayrıntıları bul.</span></a></li>
         <li><a href="#eposta-atolyesi"><strong>E-posta düzeltme atölyesi</strong><span>Bir taslağı düzelt, kibar bir rica yaz ve yeni bir duruma uygula.</span></a></li>
       </ul></nav>
+    </section>
+    <section id="word-learn" hidden>
+      <a class="back-link" href="#moduller">← Ana sayfa</a>
+      <h1 tabindex="-1">Kelime öğren</h1>
+      <div class="exercise-tools"><label for="word-chapter">Ünite</label><select id="word-chapter" lang="de"></select></div>
+      <article class="exercise-sheet" aria-labelledby="word-prompt">
+        <p id="word-progress" class="exercise-meta"></p>
+        <h2 tabindex="-1" id="word-prompt"></h2>
+        <p id="word-instruction"></p>
+        <div id="word-response"></div>
+        <div id="word-feedback" role="status"></div>
+        <div id="word-actions" class="actions"></div>
+      </article>
     </section>
     <section id="practice" hidden>
       <a class="back-link" href="#moduller">← Ana sayfa</a>

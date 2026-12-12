@@ -188,3 +188,19 @@ td[data-status="empty"] input { border-style: dashed; }
 .exercise-field select { width: 100%; min-width: 0; min-height: 44px; padding: 5px 8px; border: 1px solid #93a398; border-radius: 6px; background: var(--white); color: var(--ink); }
 .exercise-field select[data-mark="wrong"] { border-color: #a95337; background: #fff2ea; }
 .exercise-field select[data-mark="correct"] { background: #e7eee6; opacity: 1; }
+
+#word-learn { max-width: 760px; margin-inline: auto; }
+#word-learn h1 { font-family: inherit; font-size: clamp(24px, 3vw, 32px); line-height: 1.25; }
+#word-chapter { max-width: 100%; min-height: 40px; padding: 5px 8px; background: var(--white); color: var(--ink); border: 1px solid #93a398; border-radius: 6px; }
+#word-progress { margin-bottom: 12px; }
+#word-prompt { font-weight: 550; line-height: 1.35; font-family: inherit; font-size: clamp(19px, 2.4vw, 25px); overflow-wrap: anywhere; }
+#word-instruction { margin-top: 6px; font-size: 15px; color: var(--muted); }
+#word-response:not(:empty), #word-actions:not(:empty), #word-feedback:not(:empty) { margin-top: 16px; }
+.word-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 8px; }
+.word-options button { text-align: left; justify-content: flex-start; font-weight: 500; overflow-wrap: anywhere; }
+#word-response [data-result="correct"] { background: #e7eee6; border-color: #75917a; color: #2b5042; }
+#word-response [data-result="wrong"] { background: #fff2ea; border-color: #a95337; }
+#word-feedback p + p { margin-top: 4px; color: var(--muted); }
+#word-response dl { margin: 0; }
+#word-response dt { font-weight: 600; }
+#word-response dd { margin: 0 0 7px; color: var(--muted); }
