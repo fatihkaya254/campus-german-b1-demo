@@ -2,13 +2,17 @@
 
 // Bump the release name whenever the application files change.
 const prefix = "campus-b1-" + new URL(self.registration.scope).pathname + "-";
-const cacheName = prefix + "isim-20261212-1";
-const assets = ["index.html","moduller.css","verben.js","alistirma-verileri.js","tekrar.js","atolyeler.js",
+const cacheName = prefix + "isim-20261212-2";
+const assets = ["./","moduller.css","verben.js","alistirma-verileri.js","tekrar.js","atolyeler.js",
   "alistirmalar.js","kelime-destesi.js","kelime-ogren.js","konu-kaynaklari.js","mufredat.js","ilerleme.js",
   "panel.js","yedek.js","cihazlar.js","moduller.js","sesler/arkadas.mp3","sesler/istasyon.mp3","sesler/randevu.mp3"];
 const urls = new Set(assets.map(name=>new URL(name,self.registration.scope).href));
 self.addEventListener("install",event=>{
-  event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll([...urls].map(url=>new Request(url,{cache:"reload"})))));
+  event.waitUntil((async()=>{
+    const cache = await caches.open(cacheName);
+    await cache.addAll([...urls].map(url=>new Request(url,{cache:"reload"})));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener("activate",event=>{
   event.waitUntil((async()=>{
@@ -22,7 +26,7 @@ self.addEventListener("fetch",event=>{
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
   url.search="";url.hash="";
-  if(url.href===self.registration.scope)url.pathname+="index.html";
+  if(url.href===new URL("index.html",self.registration.scope).href)url.href=self.registration.scope;
   if(!urls.has(url.href))return;
   event.respondWith((async()=>{
     const cache=await caches.open(cacheName), response=await cache.match(url.href);
