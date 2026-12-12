@@ -18,6 +18,17 @@ function prepareProfiles(db) {
 export default {
   async fetch(request, env) {
     if (new URL(request.url).pathname !== "/api/progress") return env.ASSETS.fetch(request);
-    return syncAPI(request, env.DB, () => prepareProfiles(env.DB));
+    const origin = request.headers.get("Origin");
+    const crossOrigin = origin === "https://fatihkaya254.github.io" || origin === "null";
+    if (request.method === "OPTIONS" && !crossOrigin) return new Response(null,{status:403});
+    const response = request.method === "OPTIONS" ? new Response(null,{status:204}) :
+      await syncAPI(request, env.DB, () => prepareProfiles(env.DB));
+    if (crossOrigin) {
+      response.headers.set("Access-Control-Allow-Origin",origin);
+      response.headers.set("Vary","Origin");
+      response.headers.set("Access-Control-Allow-Methods","GET, PUT, OPTIONS");
+      response.headers.set("Access-Control-Allow-Headers","Content-Type, X-Study-Name, Authorization");
+    }
+    return response;
   }
 };

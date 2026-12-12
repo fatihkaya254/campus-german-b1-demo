@@ -194,6 +194,14 @@ get("reveal").addEventListener("click", () => {
 
 function showRoute(moveFocus) {
   get("task-material").querySelector("audio")?.pause();
+  const needsName = !pairInfo()?.name;
+  get("name-screen").hidden = !needsName;
+  get("course-nav").hidden = needsName;
+  if (needsName) {
+    for (const id of ["panel","home","word-learn","practice","exercises"]) get(id).hidden = true;
+    document.title = "İsmin ne? · Campus German B1";
+    return;
+  }
   const [route = "", query = ""] = location.hash.slice(1).split("?");
   const q = new URLSearchParams(query);
   const isFiltered = route === "kelime-turu" && !!readReview("learn.filtered")?.round;

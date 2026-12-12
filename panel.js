@@ -1,6 +1,6 @@
 "use strict";
 
-const panelPages = { ozet: "Sınava hazırlık", kelimelerim: "Kelimelerim", konular: "Konular", kapiteller: "Kapitel", yedek: "Cihazlar ve yedek" };
+const panelPages = { ozet: "Sınava hazırlık", kelimelerim: "Kelimelerim", konular: "Konular", kapiteller: "Kapitel", yedek: "Profilim" };
 function el(tag, text, cls) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -78,7 +78,6 @@ function showOverview(root) {
   const href = resume?.href.slice(1) || (due ? "bugunku-tekrar" : "kelime-ogren?c=" + ch);
   next.append(el("p", resume?.label || (due ? due + " alanın tekrar günü geldi." : "Kapitel " + ch + " · " + wordChapters[ch-1].title)),
     link(resume ? "Kaldığım yerden devam et" : due ? "Tekrara başla" : "Kelime turuna başla", href, "button primary"));
-  next.append(link("Başka cihazda devam et","yedek"));
   root.append(next);
   const review = section("Tekrar listesi");
   const weak = courseWords.filter(w => wordProgress(w.id).weak);

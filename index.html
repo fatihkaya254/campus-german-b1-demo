@@ -27,10 +27,19 @@
     <span class="level">Deutsch · B1</span>
   </div></header>
   <main class="wrap">
+    <section id="name-screen" hidden>
+      <form id="name-form" class="panel-block">
+        <h1><label for="student-name">İsmin ne?</label></h1>
+        <p>Telefonda da aynı ismi kullan. Aynı ismi girenler aynı çalışmayı açar.</p>
+        <input id="student-name" type="text" autocomplete="given-name" maxlength="48" required>
+        <button type="submit" class="primary">Başla</button>
+        <p id="name-status" role="status"></p>
+      </form>
+    </section>
     <p id="sync-state" role="status" hidden></p>
     <p id="storage-note" role="status" hidden>Tarayıcı tekrar kayıtlarını saklayamıyor. İlerlemen yalnızca bu açık oturumda tutuluyor.</p>
     <nav id="course-nav" aria-label="Öğrenme menüsü">
-      <a href="#ozet">Sınava hazırlık</a><a href="#kelimelerim">Kelimelerim</a><a href="#konular">Konular</a><a href="#kapiteller">Kapitel</a><a href="#moduller">Modüller</a><a href="#yedek">Cihazlar ve yedek</a>
+      <a href="#ozet">Sınava hazırlık</a><a href="#kelimelerim">Kelimelerim</a><a href="#konular">Konular</a><a href="#kapiteller">Kapitel</a><a href="#moduller">Modüller</a><a href="#yedek">Profilim</a>
     </nav>
     <section id="panel" hidden><h1 id="panel-title" tabindex="-1">Sınava hazırlık</h1><div id="panel-content"></div></section>
     <section id="home" hidden>

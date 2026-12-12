@@ -258,3 +258,9 @@ td[data-status="empty"] input { border-style: dashed; }
 .panel-block form { display:flex; flex-wrap:wrap; align-items:end; gap:8px; }
 .panel-block form label { display:grid; gap:4px; }
 .panel-block form input { max-width:100%; min-height:40px; }
+
+#course-nav[hidden], #name-screen[hidden] { display:none; }
+#name-form { max-width:30rem; margin:clamp(2rem,8vh,5rem) auto; gap:0.9rem; }
+#name-form input { width:100%; min-height:42px; }
+#name-form button { justify-self:start; }
+#name-status:empty { display:none; }

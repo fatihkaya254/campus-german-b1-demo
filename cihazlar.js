@@ -1,8 +1,8 @@
 "use strict";
 
 const pairingKey = "campus-b1.pair.v1";
-const apiPath = "/api/progress";
 const staticEdition = location.protocol === "file:" || location.hostname === "fatihkaya254.github.io";
+const apiPath = staticEdition ? "https://campus-german-b1-demo.fatihkaya254.workers.dev/api/progress" : "/api/progress";
 let syncJob, syncTimer, conflict = false;
 function pairInfo() {
   try {return JSON.parse(localStorage.getItem(pairingKey));} catch {return null;}
@@ -21,15 +21,15 @@ function sameProgress(a,b) {
   const keys=Object.keys(a);
   return keys.length===Object.keys(b).length && keys.every(k=>Object.hasOwn(b,k)&&sameProgress(a[k],b[k]));
 }
-async function requestProgress(code, payload) {
-  const options={cache:"no-store",headers:{Authorization:"Bearer "+code},signal:AbortSignal.timeout(12000)};
+async function requestProgress(account, payload) {
+  const options={cache:"no-store",headers:account.name ? {"X-Study-Name":encodeURIComponent(account.name)} : {Authorization:"Bearer "+account.code},signal:AbortSignal.timeout(12000)};
   if(payload) {
     options.method="PUT";
     options.headers["Content-Type"]="application/json";
     options.body=JSON.stringify(payload);
   }
   const response=await fetch(apiPath,options);
-  if(response.status===401)throw Error("Devam kodunu kontrol et.");
+  if(response.status===401)throw Error("Profil açılamadı. Lütfen tekrar dene.");
   if(response.status===409)return null;
   if(!response.ok || !response.headers.get("content-type")?.includes("application/json"))throw Error("Sınav sunucusuna ulaşılamadı.");
   if (response.status===200) return response.json();
@@ -58,27 +58,27 @@ function combineProgress(base,local,remote) {
   }
   return merged;
 }
-function stillPaired(code) {return pairInfo()?.code===code;}
+function stillPaired(name) {return pairInfo()?.name===name;}
 async function exchange() {
   const account=pairInfo();
-  if(!account||staticEdition||conflict)return;
+  if(!account?.name||conflict)return;
   try {
-    const remote=await requestProgress(account.code);
-    if(!stillPaired(account.code))return;
+    const remote=await requestProgress(account);
+    if(!stillPaired(account.name))return;
     const local=savedEntries();
     const merged=remote.revision===account.revision ? local : combineProgress(account.base,local,remote.data);
     if(!merged) {
-      conflict=true;setSyncMessage("İki cihaz aynı alıştırmayı değiştirdi. Cihazlar ve yedek bölümünden devam edeceğin kaydı seç.");
+      conflict=true;setSyncMessage("İki cihaz aynı alıştırmayı değiştirdi. Profilim bölümünden devam edeceğin kaydı seç.");
       if(location.hash==="#yedek")showRoute(false);
       return;
     }
     let revision=remote.revision;
     if(!sameProgress(merged,remote.data)){
-      const result=await requestProgress(account.code,{revision,data:merged});
+      const result=await requestProgress(account,{revision,data:merged});
       if(!result){scheduleSync(300);return;}
       revision=result.revision;
     }
-    if(!stillPaired(account.code))return;
+    if(!stillPaired(account.name))return;
     const current=savedEntries();
     // Keep edits typed while the upload was in flight.
     const updated={...merged};
@@ -109,46 +109,47 @@ function scheduleSync(delay=650) {
   syncTimer=setTimeout(syncNow,delay);
 }
 window.queueExamSync=()=>{
-  if(!pairInfo()||conflict)return;
+  if(!pairInfo()?.name||conflict)return;
   setSyncMessage("Kaydediliyor…");scheduleSync();
 };
-async function connectDevice(code) {
-  const remote=await requestProgress(code);
+async function connectDevice(name) {
+  const account={name};
+  let remote=await requestProgress(account);
   if (!remote.revision) {
-    const local=savedEntries();
-    const result=await requestProgress(code,{revision:0,data:local});
-    if(!result)throw Error("Kod başka bir cihazda açıldı. Tekrar bağlan.");
-    savePair({code,revision:result.revision,base:local});
-  } else {
-    loadSnapshot(remote.data);
-    savePair({code,revision:remote.revision,base:remote.data});
+    let local=savedEntries();
+    const previous=pairInfo();
+    if(previous?.code){
+      const old=await requestProgress(previous);
+      if(old.revision!==previous.revision){
+        local=combineProgress(previous.base,local,old.data) || {...old.data,...local};
+      }
+    }
+    const result=await requestProgress(account,{revision:0,data:local});
+    remote=result ? {revision:result.revision,data:local} : await requestProgress(account);
   }
-  location.hash="ozet";location.reload();
+  if(!sameProgress(remote.data,savedEntries()))loadSnapshot(remote.data);
+  savePair({name,revision:remote.revision,base:remote.data});
+  if(location.hash==="#yedek")history.replaceState(null,"","#ozet");
+  location.reload();
 }
+
+document.getElementById("name-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const input=document.getElementById("student-name"), button=e.submitter || e.target.querySelector("button");
+  const name=input.value.normalize("NFKC").trim().replace(/\s+/gu," ");
+  const status=document.getElementById("name-status");
+  if(!/^[\p{L}][\p{L}\p{M} ’'-]{0,47}$/u.test(name)){
+    status.textContent="İsmini harflerle gir.";input.focus();return;
+  }
+  status.textContent="";button.disabled=true;
+  try {await connectDevice(name);}
+  catch {status.textContent="Profiline ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.";button.disabled=false;}
+});
 function showDevices(root) {
-  const block=section("Cihazlar arasında devam et");
-  root.append(block);
-  if(staticEdition){
-    block.append(el("p","Bu kopya ilerlemeni yalnızca bu cihazda saklar. Cihazlarını eşitlemek için bilgisayarda ve telefonda sınav sunucusunun adresini aç."));
-    return;
-  }
   const account=pairInfo();
-  const status=el("p");status.setAttribute("role","status");
-  if(!account) {
-    const form=el("form"), label=el("label","Kişisel devam kodu"), input=el("input");
-    input.type="password";input.required=true;input.autocomplete="off";input.spellcheck=false;input.maxLength=32;label.append(input);
-    const button=el("button","Cihazı bağla","primary");button.type="submit";
-    form.append(label,button);
-    block.append(el("p","Bilgisayarda ve telefonda aynı öğrenci kodunu gir. İlk bağlantıda bu cihazdaki çalışman kaydedilir. Daha önce bağlandıysan koduna ait kayıt açılır."),form,status);
-    form.addEventListener("submit",async e=>{
-      e.preventDefault();
-      const code=input.value.toUpperCase().replace(/[-\s]/g,"");
-      if(!/^[A-Z2-7]{20}$/.test(code)){status.textContent="Dört grup hâlindeki devam kodunu gir.";return;}
-      button.disabled=true;
-      try{await connectDevice(code);}catch(err){status.textContent=err.message;button.disabled=false;}
-    });
-    return;
-  }
+  if(!account?.name)return;
+  const block=section(account.name), status=el("p");status.setAttribute("role","status");
+  root.append(block);
   function action(label,fn){
     const button=exerciseButton(label,async()=>{
       button.disabled=true;try{await fn();}catch(err){status.textContent=err.message;}finally{button.disabled=false;}
@@ -158,10 +159,10 @@ function showDevices(root) {
   if(conflict){
     block.append(el("p","Aynı alıştırmada iki sürüm var. Seçtiğin kayıt iki cihazda da kullanılacak."));
     async function resolve(useLocal){
-      const remote=await requestProgress(account.code);
+      const remote=await requestProgress(account);
       if(useLocal){
         const local=savedEntries();
-        const result=await requestProgress(account.code,{revision:remote.revision,data:local});
+        const result=await requestProgress(account,{revision:remote.revision,data:local});
         if(!result)throw Error("Diğer cihaz yeni bir cevap kaydetti. Tekrar seç.");
         savePair({...account,revision:result.revision,base:local});
       }else{
@@ -171,9 +172,9 @@ function showDevices(root) {
     }
     action("Bu cihazdaki kaydı kullan",()=>resolve(true));action("Sunucudaki kaydı aç",()=>resolve(false));
   }else{
-    block.append(el("p","Bu cihaz kişisel koduna bağlı. Diğer cihazda da aynı kodu kullan."));
+    block.append(el("p","Telefonda da aynı ismi yazarak devam edebilirsin."));
     action("Şimdi eşitle",syncNow);
-    action("Bu cihazdan çık",async()=>{
+    action("İsim değiştir",async()=>{
       await syncNow();
       const fresh=pairInfo();
       if(conflict||!fresh||!sameProgress(savedEntries(),fresh.base))throw Error("Son cevaplar henüz eşitlenmedi. Bağlantıyı kontrol et.");
@@ -185,9 +186,9 @@ function showDevices(root) {
 window.addEventListener("online",()=>scheduleSync(0));
 window.addEventListener("focus",()=>scheduleSync(0));
 window.addEventListener("storage",e=>{
-  if(e.key===pairingKey&&JSON.parse(e.oldValue||"null")?.code!==JSON.parse(e.newValue||"null")?.code)location.reload();
+  if(e.key===pairingKey&&JSON.parse(e.oldValue||"null")?.name!==JSON.parse(e.newValue||"null")?.name)location.reload();
 });
-if(!staticEdition){
+{
   window.addEventListener("load",()=>scheduleSync(0));
   document.addEventListener("visibilitychange",()=>{if(pairInfo())scheduleSync(0);});
   setInterval(()=>{if(!document.hidden&&pairInfo())syncNow();},10000);
