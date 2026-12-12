@@ -244,7 +244,7 @@ function showRoute(moveFocus) {
   const area=practiceAreas.find(g=>g.id===q.get("alan") && g.modules.some(([r])=>r===route));
   const sourceChapter=learning && Number(q.get("unite"));
   const fromUnit=sourceChapter>=1 && sourceChapter<=wordChapters.length;
-  const parentRoute=fromUnit ? pathTo("kapiteller",{c:sourceChapter}) : scoped ? pathTo("konu",{id:topic.id}) : isFiltered ? readReview("learn.return")||"kelimelerim" : pathTo("moduller",{alan:area?.id});
+  const parentRoute=fromUnit ? pathTo("kapiteller",{c:sourceChapter}) : scoped ? pathTo("konu",{id:topic.id,unite:q.get("unite")}) : isFiltered ? readReview("learn.return")||"kelimelerim" : pathTo("moduller",{alan:area?.id});
   const parentLabel=fromUnit ? "Ünite "+sourceChapter+" içeriğine dön" : scoped ? "Konuya dön" : isFiltered ? "Kelime listesine dön" : area ? area.title+" alıştırmalarına dön" : "Alıştırmalara dön";
   for(const back of document.querySelectorAll("#word-learn .back-link,#practice .back-link,#exercises .back-link")){
     back.href="#"+parentRoute;back.textContent=parentLabel;

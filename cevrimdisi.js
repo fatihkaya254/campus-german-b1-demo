@@ -2,7 +2,7 @@
 
 // Bump the release name whenever the application files change.
 const prefix = "campus-b1-" + new URL(self.registration.scope).pathname + "-";
-const cacheName = prefix + "secenekler-20261212-1";
+const cacheName = prefix + "unite-20261212-1";
 const assets = ["./","moduller.css","verben.js","alistirma-verileri.js","tekrar.js","atolyeler.js",
   "alistirmalar.js","kelime-destesi.js","kelime-ogren.js","konu-kaynaklari.js","mufredat.js","gramer-konulari.js","ilerleme.js",
   "panel.js","yedek.js","cihazlar.js","moduller.js","sesler/arkadas.mp3","sesler/istasyon.mp3","sesler/randevu.mp3"];
