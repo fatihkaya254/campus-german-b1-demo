@@ -90,8 +90,7 @@ function currentDueCount() {
 }
 const practiceAreas = [
   {id:"kelime", title:"Kelime", note:"Anlam, artikel, çoğul ve kelime kullanımı", modules:[
-    ["kelime-gez","Kelime turu","Çalışmaya başlamadan Almanca kelimeleri ve Türkçe anlamlarını kartlarla gez."],
-    ["kelime-ogren","Kelime öğren","Önce anlamı seç, sonra Almancasını yaz."],
+    ["kelime-ogren","Kelime öğren","Bir kategori seç, kartları gez veya alıştırmaya başla."],
     ["kelimeyi-kullan","Kelimeyi kullan","Artikeli, çoğulu, edatı veya ayrılabilir öneki tamamla."]]},
   {id:"gramer", title:"Dilbilgisi", note:"Benzer yapıları ayırt etme ve cümle kurma", modules:[
     ["kapitel-karma","Kapitel 7–9 · Karma prova","15 yeni cümlede hangi yapıyı kullanacağını sen seç."],

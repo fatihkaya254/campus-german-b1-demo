@@ -41,7 +41,7 @@ function renderWordPicker(chapter, unit) {
   const selected = wordChapters[chapter - 1];
   heading.textContent = selected ? "Kapitel " + chapter + " · " + selected.title : "Kelime öğren";
   const section = el("div", undefined, "word-index-heading");
-  section.append(el("h2", selected ? "Kelime grubu seç" : "Kapitel seç"), el("span", "Bilinen / toplam"));
+  section.append(el("h2", selected ? "Kelime kategorileri" : "Kapitel seç"), el("span", "Bilinen / toplam"));
   const collectionSize = get("word-collection-size");
   collectionSize.textContent = selected
     ? selected.words.length + " kelime"
@@ -49,18 +49,18 @@ function renderWordPicker(chapter, unit) {
   collectionSize.hidden = false;
   const grid = el("div", undefined, selected ? "word-group-list" : "word-chapter-list");
   if (selected) {
-    grid.append(link("Önce tüm kelimeleri gez →", pathTo("kelime-gez", {c:chapter, unite:unit}), "tour-intro-link"));
     for (const {tag, label} of wordGroups) {
       const {known, total} = wordGroupStats(selected, tag);
       const saved = readReview("learn.group." + (chapter - 1) + "." + tag);
       const row = total ? link("", wordPickerPath(chapter, tag, unit) + "&basla=1", "word-group-link") : el("div", undefined, "word-group-link");
       row.append(el("strong", label), el("span", known + " / " + total + " bilinen"));
       if (total) row.append(el("span", saved?.round?.queue.length ? "Devam et" : "Çalış", "word-group-action"));
-      const entry = el("div", undefined, "word-group-entry");
+      const entry = el("section", undefined, "word-group-entry");
+      entry.setAttribute("aria-label", label);
       entry.append(row);
       if (total) {
-        const browse = link("Kartları gez", pathTo("kelime-gez", {c:chapter, grup:tag, unite:unit}), "text-link");
-        browse.setAttribute("aria-label", label + " grubunun kartlarını gez");
+        const browse = link("Kelime turu", pathTo("kelime-gez", {c:chapter, grup:tag, unite:unit}), "text-link");
+        browse.setAttribute("aria-label", label + " kelime turu");
         entry.append(browse);
       }
       grid.append(entry);
@@ -105,6 +105,12 @@ function openWordLearning(filtered, q) {
   get("word-picker").hidden = !!playing;
   get("word-collection-size").hidden = !!playing;
   get("word-exercise").hidden = !playing;
+  const tour = get("word-exercise-tour");
+  tour.hidden = !playing || filtered || !learnGroup;
+  if (!tour.hidden) {
+    tour.href = "#" + pathTo("kelime-gez", {c:chapter, grup:learnGroup.tag, unite:unit});
+    tour.textContent = learnGroup.label + " kelime turu";
+  }
   if (!playing) {
     renderWordPicker(learnChapter + 1, unit);
     return;

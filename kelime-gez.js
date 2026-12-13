@@ -7,28 +7,23 @@ function filteredWordReturnLabel() {
 function showWordTour(root, q) {
   const number = Number(q.get("c"));
   const chapter = wordChapters[number - 1];
-  if (!chapter) {
-    root.append(link("Kelime alıştırmalarına dön", "moduller?alan=kelime", "text-link"));
-    const list = section("Gezmek istediğin Kapitel’i seç");
-    for (const [i, item] of wordChapters.entries()) {
-      list.append(detailRow("Kapitel " + (i + 1) + " · " + item.title, item.words.length + " kelime", pathTo("kelime-gez", {c:i + 1})));
-    }
-    root.append(list);
+  const group = wordGroups.find(item => item.tag === q.get("grup"));
+  const unit = chapter && Number(q.get("unite")) === number ? number : undefined;
+  if (!chapter || !group) {
+    location.replace("#" + wordPickerPath(chapter ? number : undefined, undefined, unit));
     return;
   }
-  const group = wordGroups.find(item => item.tag === q.get("grup"));
-  const unit = Number(q.get("unite")) === number ? number : undefined;
-  const words = group ? chapter.words.filter(w => w.tag === group.tag) : chapter.words;
+  const words = chapter.words.filter(w => w.tag === group.tag);
   const picker = wordPickerPath(number, undefined, unit);
   root.append(link("Kelime gruplarına dön", picker, "text-link"));
   if (!words.length) return;
-  const positionKey = "browse." + number + "." + (group?.tag || "all");
+  const positionKey = "browse." + number + "." + group.tag;
   const saved = readReview(positionKey);
   let index = Math.max(0, words.findIndex(w => w.id === saved));
   const reader = el("section", undefined, "tour-reader");
   const meta = el("div", undefined, "tour-meta");
   const count = el("span");
-  meta.append(el("strong", "Kapitel " + number + " · " + chapter.title + (group ? " · " + group.label : "")), count);
+  meta.append(el("strong", "Kapitel " + number + " · " + chapter.title + " · " + group.label), count);
   const card = el("article", undefined, "tour-card");
   card.setAttribute("aria-live", "polite");
   card.setAttribute("aria-atomic", "true");
@@ -43,7 +38,7 @@ function showWordTour(root, q) {
   next.dataset.tourKey = "ArrowRight";
   nav.append(prev, next);
   const actions = el("div", undefined, "tour-study");
-  const practice = link(group ? "Grubu çalış" : "Grup seç ve çalış", group ? wordPickerPath(number, group.tag, unit) + "&basla=1" : picker, "button primary");
+  const practice = link("Grubu çalış", wordPickerPath(number, group.tag, unit) + "&basla=1", "button primary");
   const studyUnknown = exerciseButton("Bilmediklerimi çalış", () => startFilteredWords(unknownWords()));
   actions.append(practice, studyUnknown);
   reader.append(meta, card, marks, nav, actions);
