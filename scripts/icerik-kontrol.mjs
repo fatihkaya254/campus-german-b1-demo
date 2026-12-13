@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { checkKasusScope } from "./kasus-kapsam.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = name => readFileSync(new URL(name, root), "utf8");
@@ -17,11 +18,13 @@ const dataFiles = new Set(["verben.js", "ogretmen-fiilleri.js", "alistirma-veril
 for (const name of files.filter(name => dataFiles.has(name))) vm.runInContext(read(name), context, {filename: name});
 const run = code => vm.runInContext(code, context);
 run("buildCourseCatalog(); buildGrammarIndex(); indexGrammarReviews()");
+checkKasusScope(run("wordChapters"), run("kasusQuestions"), run("grammarLeaves"));
 const cases = run("kasusTopic.tasks");
 assert.equal(cases.length, 100);
 assert.equal(new Set(cases.map(t=>t.prompt)).size, 100);
 for (const name of ["Nominativ","Akkusativ","Dativ","Genitiv"]) {
-  const questions = cases.filter(t => t.explanation.includes(name + ". "));
+  const ids = new Set(run("kasusQuestions[" + JSON.stringify(name) + "].map(row => row[0])"));
+  const questions = cases.filter(t => ids.has(t.id));
   assert.equal(questions.length, 25);
   assert.equal(questions.filter(t=>t.fields[0].answers[0]===name).length, 10);
   for (const task of questions) {

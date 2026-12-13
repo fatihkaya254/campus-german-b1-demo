@@ -209,6 +209,10 @@ function renderClosedTask(task, state) {
     for (const [j, input] of inputs.entries()) input.setAttribute("aria-pressed", String(j === i));
   }
   function editField(i, value) {
+    if (task.kasusSource) {
+      state.checked = false;
+      state.reveal = false;
+    }
     state.values[i] = value;
     state.marks[i] = "";
     updateFeedback();
@@ -220,22 +224,37 @@ function renderClosedTask(task, state) {
     const empty = state.values.filter(value => !value.trim()).length;
     const wrong = state.marks.includes("wrong");
     const parts = [];
-    if (state.checked) {
+    if (task.kasusSource && state.checked) {
+      if (wrong) parts.push("Seçimin: " + state.values[0] + ".");
+    } else if (state.checked) {
       parts.push(complete ? "Tümü doğru." : count + " / " + inputs.length + " alan doğru.");
       if (empty) parts.push(empty + " alan boş.");
       if (wrong) parts.push(task.hint || "İşaretli alanı düzeltip tekrar kontrol et.");
     }
-    if (task.explanation && (complete || state.reveal) && !parts.includes(task.explanation)) parts.push(task.explanation);
+    if (task.explanation && (complete || state.reveal || (task.kasusSource && state.checked)) && !parts.includes(task.explanation)) parts.push(task.explanation);
     const message = parts.join(" ");
     if (feedback.textContent !== message) feedback.textContent = message;
     if (task.partBank) response.querySelector(".connector-bank").disabled = complete;
     check.hidden = complete;
+    if (task.kasusSource) {
+      check.disabled = !!empty;
+      const next = get("task-next");
+      next.textContent = state.checked || state.reveal
+        ? (activeSet.index === activeSet.order.length - 1 ? "Set özetini gör" : "Sonraki →")
+        : (empty ? "Cevabı ve gerekçeyi gör" : "Kontrol et ve gerekçeyi gör");
+    }
     retry.hidden = !complete || activeModule.daily || activeModule.sequential;
     if (activeModule.sequential) get("task-next").disabled = !complete;
-    reveal.hidden = complete;
+    reveal.hidden = complete || (task.kasusSource && (state.reveal || state.checked));
     get("task-next").className = "button " + (complete ? "primary" : "secondary");
     check.textContent = state.checked ? "Tekrar kontrol et" : "Kontrol et";
-    reveal.textContent = state.reveal ? "Cevapları gizle" : "Cevapları göster";
+    reveal.textContent = task.kasusSource ? "Cevabı ve gerekçeyi gör" : state.reveal ? "Cevapları gizle" : "Cevapları göster";
+    if (task.kasusSource && !activeModule.sequential && !activeModule.daily) {
+      // The forward button first checks or reveals, then advances after feedback.
+      check.hidden = true;
+      reveal.hidden = true;
+      get("task-next").className = "button primary";
+    }
     reveal.setAttribute("aria-pressed", String(state.reveal));
     for (const [i, input] of inputs.entries()) {
       const mark = state.marks[i];
@@ -345,6 +364,14 @@ function renderClosedTask(task, state) {
       renderListening(task, state);
     }
     updateFeedback();
+    if (task.kasusSource) {
+      if (!state.marks.every(mark => mark === "correct")) {
+        state.helped ??= new Set();
+        state.helped.add(0);
+      }
+      get("task-feedback").focus();
+      return;
+    }
     const first = inputs.find(input => input.dataset.mark === "wrong") || inputs.find(input => input.dataset.mark !== "correct");
     if (first) focusField(first);
     else get("task-next").focus();
@@ -376,6 +403,10 @@ function renderClosedTask(task, state) {
     }
     updateFeedback();
   });
+  if (task.kasusSource) {
+    check.dataset.kasusAction = "check";
+    reveal.dataset.kasusAction = "reveal";
+  }
   get("task-actions").append(check, reveal, retry);
   updateFeedback();
 }
@@ -484,8 +515,21 @@ function renderOpenTask(task, state) {
 }
 
 document.getElementById("topic-filter").addEventListener("change", () => chooseExerciseSet());
-document.getElementById("task-prev").addEventListener("click", () => changeQuestion(activeSet.index - 1));
-document.getElementById("task-next").addEventListener("click", () => changeQuestion(activeSet.index + 1));
+function navigateExercise(step) {
+  const task = activeSet.order[activeSet.index];
+  if (task?.kasusSource) {
+    const state = exerciseDraft(task);
+    if (!state.checked && !state.reveal) {
+      const action = state.values[0] ? "check" : "reveal";
+      get("task-actions").querySelector('[data-kasus-action="' + action + '"]').click();
+      get("task-feedback").focus();
+      return;
+    }
+  }
+  changeQuestion(activeSet.index + step);
+}
+document.getElementById("task-prev").addEventListener("click", () => navigateExercise(-1));
+document.getElementById("task-next").addEventListener("click", () => navigateExercise(1));
 
 function refreshDailyDate() {
   if (!document.hidden && location.hash === "#bugunku-tekrar" && dailySession?.day !== studyDay()) openDaily();
