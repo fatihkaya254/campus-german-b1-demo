@@ -114,7 +114,7 @@ function dailyCatalog() {
 const grammarTopicByTask = new Map();
 function indexGrammarReviews() {
   const topics = [...grammarLeaves.values(), ...[...courseTopics.values()].filter(topic =>
-    topic.group === "Grammatik" && (topic.chapter || topic.title === identityTitle) && !grammarFamilies.some(family => family.source === topic.id))];
+    topic.group === "Grammatik" && (topic.chapter || topic.title === identityTitle || topic === kasusTopic) && !grammarFamilies.some(family => family.source === topic.id))];
   for (const topic of topics) {
     for (const task of [...topic.tasks, ...(topic.legacyTasks || [])]) grammarTopicByTask.set(task.id, topic);
   }

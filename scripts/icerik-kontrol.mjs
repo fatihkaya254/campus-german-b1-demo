@@ -13,10 +13,23 @@ const context = vm.createContext({
 const files = [...read("index.html").matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
 const dataFiles = new Set(["verben.js", "ogretmen-fiilleri.js", "alistirma-verileri.js", "sinav-provalari.js",
   "tekrar.js", "atolyeler.js", "kelime-destesi.js", "kelime-resimleri.js", "kelime-ogren.js", "kelime-kullanimi.js",
-  "genel-sorular-1-3.js", "genel-sorular-4-6.js", "genel-sorular-7-10.js", "genel-deneme.js", "konu-kaynaklari.js", "iletisim-ayrim.js", "mufredat.js", "gramer-pratik-1-3.js", "gramer-pratik-4-6.js", "gramer-pratik-7-10.js", "gramer-ayrim-1-3.js", "gramer-ayrim-4-6.js", "gramer-ayrim-7-10.js", "gramer-ayrim-kapiteller.js", "gramer-konulari.js", "ilerleme.js"]);
+  "genel-sorular-1-3.js", "genel-sorular-4-6.js", "genel-sorular-7-10.js", "genel-deneme.js", "konu-kaynaklari.js", "iletisim-ayrim.js", "mufredat.js", "kasus.js", "gramer-pratik-1-3.js", "gramer-pratik-4-6.js", "gramer-pratik-7-10.js", "gramer-ayrim-1-3.js", "gramer-ayrim-4-6.js", "gramer-ayrim-7-10.js", "gramer-ayrim-kapiteller.js", "gramer-konulari.js", "ilerleme.js"]);
 for (const name of files.filter(name => dataFiles.has(name))) vm.runInContext(read(name), context, {filename: name});
 const run = code => vm.runInContext(code, context);
 run("buildCourseCatalog(); buildGrammarIndex(); indexGrammarReviews()");
+const cases = run("kasusTopic.tasks");
+assert.equal(cases.length, 100);
+assert.equal(new Set(cases.map(t=>t.prompt)).size, 100);
+for (const name of ["Nominativ","Akkusativ","Dativ","Genitiv"]) {
+  const questions = cases.filter(t => t.explanation.includes(name + ". "));
+  assert.equal(questions.length, 25);
+  assert.equal(questions.filter(t=>t.fields[0].answers[0]===name).length, 10);
+  for (const task of questions) {
+    assert.equal(new Set(task.options).size, 4);
+    assert.equal(task.options.filter(o=>task.fields[0].answers.includes(o)).length, 1);
+    assert.equal(run("grammarTopicByTask.get(" + JSON.stringify(task.id) + ") === kasusTopic"), true);
+  }
+}
 const illustrated = run("wordChapters.map(c => c.words.filter(w => tourImageIndex.has(w.id) || tourImageIndex.has(w.de)))");
 assert.ok(illustrated.every(words => words.length > 0));
 const illustratedTerms = new Set(illustrated.flat().flatMap(w => [w.de, w.id]));

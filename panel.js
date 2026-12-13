@@ -119,6 +119,10 @@ function areaIcon(id){
   for(const [key,value] of Object.entries({viewBox:"0 0 24 24",class:"area-icon",fill:"none",stroke:"currentColor","stroke-width":"1.7","stroke-linejoin":"round","stroke-linecap":"round","aria-hidden":"true"}))icon.setAttribute(key,value);
   path.setAttribute("d",areaPaths[id]);icon.append(path);return icon;
 }
+function kasusPracticeRow() {
+  const progress = topicStats(kasusTopic.tasks);
+  return grammarTopicRow(kasusTopic, progress.done + "/" + kasusTopic.tasks.length + " tamamlandı");
+}
 function practiceMenu(areaId) {
   const sectionEl=get("home"), menu=get("practice-menu");
   const area=practiceAreas.find(item=>item.id===areaId);
@@ -129,7 +133,7 @@ function practiceMenu(areaId) {
   for(const group of area?[area]:practiceAreas){
     const block=el("section",undefined,"exercise-group");
     if(!area)block.append(el("h2",group.title));
-    if(group.id==="gramer")block.append(detailRow("Karışık dilbilgisi alıştırmaları","Bir Kapitel seç ve cümleye hangi yapının uyduğuna karar ver.",pathTo("konular",{alan:"Grammatik"})));
+    if(group.id==="gramer")block.append(kasusPracticeRow(),detailRow("Karışık dilbilgisi alıştırmaları","Bir Kapitel seç ve cümleye hangi yapının uyduğuna karar ver.",pathTo("konular",{alan:"Grammatik"})));
     for(const [route,title,desc] of group.modules)block.append(detailRow(title,desc,pathTo(route,{alan:group.id})));
     if(area?.id==="iletisim")block.append(link("Redemittel kalıplarını incele",pathTo("konular",{alan:"Redemittel"}),"text-link"));
     menu.append(block);
@@ -341,8 +345,9 @@ function showTopics(root,q) {
     if(!ts.length)continue;
     if(g==="Grammatik"){
       const chapter=q.get("c");
+      if(!chapter || chapter==="0")list.append(kasusPracticeRow());
       if(chapter!=="0")list.append(grammarTimeline(Number(chapter)));
-      const general=ts.filter(t=>!t.chapter);
+      const general=ts.filter(t=>!t.chapter && t!==kasusTopic);
       const generalGroups = [
         [{de:"Verbkonjugation", tr:"Üniteler arası fiil çekimi"}, general.filter(t=>t.tasks[0]?.moduleRoute==="fiil-tablosu")],
         [{de:"Weitere Grammatikthemen", tr:"Ek dilbilgisi konuları"}, general.filter(t=>t.tasks[0]?.moduleRoute!=="fiil-tablosu")]

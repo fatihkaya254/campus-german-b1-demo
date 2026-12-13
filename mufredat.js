@@ -571,6 +571,7 @@ function addCommunicationContrasts() {
 }
 
 function buildCourseCatalog() {
+  addKasusPractice();
   addCommunicationContrasts();
   addSourceVocabulary();
   for (const [route, module] of Object.entries(exerciseModules)) {
