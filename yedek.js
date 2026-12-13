@@ -35,7 +35,9 @@ function validEntry(key,v) {
   if(key===generalExamKey)return validGeneralExam(v);
   if(key==="course-version")return v===1;
   if(key==="learn.chapter")return Number.isInteger(v)&&v>=0&&v<10;
-  if(key==="learn.return")return typeof v==="string"&&v.startsWith("kelimelerim");
+  if(key==="learn.return")return typeof v==="string" && (v.startsWith("kelimelerim") || v.startsWith("kelime-gez?"));
+  const browse = /^browse\.(10|[1-9])\.(aktif|konu|tani|all)$/u.exec(key);
+  if(browse)return wordChapters[Number(browse[1])-1].words.some(w=>w.id===v && (browse[2]==="all" || w.tag===browse[2]));
   const group = /^learn\.group\.([0-9])\.(aktif|konu|tani)$/u.exec(key);
   if(group){
     if(!validRound(v))return false;

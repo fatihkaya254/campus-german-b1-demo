@@ -1,6 +1,6 @@
 import http from "node:http";
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
 import { homedir, networkInterfaces } from "node:os";
 import { dirname, join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,9 +15,9 @@ const db = {prepare(sql) {return {bind(...args) {
   const statement = sqlite.prepare(sql);
   return {first:()=>statement.get(...args),run:()=>({meta:statement.run(...args)})};
 }}}};
-const assets = new Set(["index.html","cevrimdisi.js","moduller.css","sesler/arkadas.mp3","sesler/istasyon.mp3","sesler/randevu.mp3",
+const assets = new Set(["index.html","cevrimdisi.js","moduller.css","kelime-kitabi.webp","kelime-resimleri.webp",...readdirSync(join(root,"sesler")).filter(name=>name.endsWith(".mp3")).map(name=>"sesler/"+name),
   ...Array.from(readFileSync(join(root,"index.html"),"utf8").matchAll(/<script src="([^"]+)"/g),m=>m[1])]);
-const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".mp3":"audio/mpeg"};
+const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".mp3":"audio/mpeg",".webp":"image/webp"};
 const server=http.createServer(async(req,res)=>{
   try {
     const url=new URL(req.url,"http://localhost");

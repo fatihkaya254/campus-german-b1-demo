@@ -276,7 +276,7 @@ function showRoute(moveFocus) {
   const sourceChapter=learning && Number(q.get("unite"));
   const fromUnit=sourceChapter>=1 && sourceChapter<=wordChapters.length;
   const parentRoute=fromUnit ? pathTo("kapiteller",{c:sourceChapter}) : scoped ? pathTo("konu",{id:topic.id,unite:q.get("unite")}) : isFiltered ? readReview("learn.return")||"kelimelerim" : pathTo("moduller",{alan:area?.id});
-  const parentLabel=fromUnit ? "Ünite "+sourceChapter+" içeriğine dön" : scoped ? "Konuya dön" : isFiltered ? "Kelime listesine dön" : area ? area.title+" alıştırmalarına dön" : "Alıştırmalara dön";
+  const parentLabel=fromUnit ? "Ünite "+sourceChapter+" içeriğine dön" : scoped ? "Konuya dön" : isFiltered ? filteredWordReturnLabel() : area ? area.title+" alıştırmalarına dön" : "Alıştırmalara dön";
   for(const back of document.querySelectorAll("#word-learn .back-link,#practice .back-link,#exercises .back-link")){
     back.href="#"+parentRoute;back.textContent=parentLabel;
   }
@@ -295,7 +295,7 @@ function showRoute(moveFocus) {
       back.textContent = "Tüm Kapitellere dön";
     }
   }
-  const active=route==="yedek"?"yedek":fromUnit||scoped||isFiltered||["kapiteller","konular","konu","kelimelerim"].includes(route)?"kapiteller":modules||learning||practice||exercise||route==="genel-deneme"?"moduller":"ozet";
+  const active=route==="yedek"?"yedek":fromUnit||scoped||isFiltered||["kapiteller","konular","konu","kelimelerim"].includes(route)?"kapiteller":modules||learning||practice||exercise||route==="kelime-gez"||route==="genel-deneme"?"moduller":"ozet";
   for (const a of document.querySelectorAll("#course-nav a,#profile-link")) {
     if (a.hash.slice(1) === active) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");

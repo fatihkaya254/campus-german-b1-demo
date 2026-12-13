@@ -49,13 +49,21 @@ function renderWordPicker(chapter, unit) {
   collectionSize.hidden = false;
   const grid = el("div", undefined, selected ? "word-group-list" : "word-chapter-list");
   if (selected) {
+    grid.append(link("Önce tüm kelimeleri gez →", pathTo("kelime-gez", {c:chapter, unite:unit}), "tour-intro-link"));
     for (const {tag, label} of wordGroups) {
       const {known, total} = wordGroupStats(selected, tag);
       const saved = readReview("learn.group." + (chapter - 1) + "." + tag);
       const row = total ? link("", wordPickerPath(chapter, tag, unit) + "&basla=1", "word-group-link") : el("div", undefined, "word-group-link");
       row.append(el("strong", label), el("span", known + " / " + total + " bilinen"));
       if (total) row.append(el("span", saved?.round?.queue.length ? "Devam et" : "Çalış", "word-group-action"));
-      grid.append(row);
+      const entry = el("div", undefined, "word-group-entry");
+      entry.append(row);
+      if (total) {
+        const browse = link("Kartları gez", pathTo("kelime-gez", {c:chapter, grup:tag, unite:unit}), "text-link");
+        browse.setAttribute("aria-label", label + " grubunun kartlarını gez");
+        entry.append(browse);
+      }
+      grid.append(entry);
     }
     const legacy = readReview("learn.v1." + (chapter - 1));
     if (legacy?.round?.queue.length) grid.append(link("Önceki karma tura devam et", wordPickerPath(chapter, "karma", unit), "text-link"));
@@ -315,7 +323,7 @@ function renderLearning(moveFocus = false) {
       response.append(list);
     }
     const label = !round ? "İlk turu başlat" : remaining ? "Sonraki kelimeler" : "Grubu pekiştir";
-    if (filteredLearning) actions.append(exerciseButton("Kelime listesine dön", () => { location.hash = readReview("learn.return") || "kelimelerim"; }, true));
+    if (filteredLearning) actions.append(exerciseButton(filteredWordReturnLabel(), () => { location.hash = readReview("learn.return") || "kelimelerim"; }, true));
     else if (learnGroup) actions.append(exerciseButton(label, () => beginWordRound(), true));
     else actions.append(link("Kelime grubu seç", wordPickerPath(learnChapter + 1), "button primary"));
     if (round?.missed.length) actions.append(exerciseButton("Zorlandıklarımı tekrarla (" + round.missed.length + ")", () => beginWordRound(round.missed.slice())));

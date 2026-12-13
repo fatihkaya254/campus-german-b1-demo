@@ -1,6 +1,6 @@
 "use strict";
 
-const panelPages = { "genel-deneme": generalExamTitle, ozet: "Çalışma masam", kelimelerim: "Kelime defterim", konular: "Konular", kapiteller: "Üniteler", yedek: "Profilim" };
+const panelPages = { "kelime-gez": "Kelime turu", "genel-deneme": generalExamTitle, ozet: "Çalışma masam", kelimelerim: "Kelime defterim", konular: "Konular", kapiteller: "Üniteler", yedek: "Profilim" };
 function el(tag, text, cls) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -90,6 +90,7 @@ function currentDueCount() {
 }
 const practiceAreas = [
   {id:"kelime", title:"Kelime", note:"Anlam, artikel, çoğul ve kelime kullanımı", modules:[
+    ["kelime-gez","Kelime turu","Çalışmaya başlamadan Almanca kelimeleri ve Türkçe anlamlarını kartlarla gez."],
     ["kelime-ogren","Kelime öğren","Önce anlamı seç, sonra Almancasını yaz."],
     ["kelimeyi-kullan","Kelimeyi kullan","Artikeli, çoğulu, edatı veya ayrılabilir öneki tamamla."]]},
   {id:"gramer", title:"Dilbilgisi", note:"Benzer yapıları ayırt etme ve cümle kurma", modules:[
@@ -490,7 +491,8 @@ function renderPanel(route,q) {
     else anchor.removeAttribute("aria-current");
   }
   root.dataset.view=route||"ozet";
-  if(route==="kelimelerim")showWords(root,q);
+  if(route==="kelime-gez")showWordTour(root,q);
+  else if(route==="kelimelerim")showWords(root,q);
   else if(route==="konular")showTopics(root,q);
   else if(route==="konu"&&topic)showTopic(root,topic,Number(q.get("unite")));
   else if(route==="kapiteller")showChapters(root,q);

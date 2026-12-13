@@ -12,11 +12,15 @@ const context = vm.createContext({
 });
 const files = [...read("index.html").matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
 const dataFiles = new Set(["verben.js", "ogretmen-fiilleri.js", "alistirma-verileri.js", "sinav-provalari.js",
-  "tekrar.js", "atolyeler.js", "kelime-destesi.js", "kelime-ogren.js", "kelime-kullanimi.js",
+  "tekrar.js", "atolyeler.js", "kelime-destesi.js", "kelime-resimleri.js", "kelime-ogren.js", "kelime-kullanimi.js",
   "genel-sorular-1-3.js", "genel-sorular-4-6.js", "genel-sorular-7-10.js", "genel-deneme.js", "konu-kaynaklari.js", "iletisim-ayrim.js", "mufredat.js", "gramer-pratik-1-3.js", "gramer-pratik-4-6.js", "gramer-pratik-7-10.js", "gramer-ayrim-1-3.js", "gramer-ayrim-4-6.js", "gramer-ayrim-7-10.js", "gramer-ayrim-kapiteller.js", "gramer-konulari.js", "ilerleme.js"]);
 for (const name of files.filter(name => dataFiles.has(name))) vm.runInContext(read(name), context, {filename: name});
 const run = code => vm.runInContext(code, context);
 run("buildCourseCatalog(); buildGrammarIndex(); indexGrammarReviews()");
+const illustrated = run("wordChapters.map(c => c.words.filter(w => tourImageIndex.has(w.id) || tourImageIndex.has(w.de)))");
+assert.ok(illustrated.every(words => words.length > 0));
+const illustratedTerms = new Set(illustrated.flat().flatMap(w => [w.de, w.id]));
+for (const key of run("[...tourImageIndex.keys()]")) assert.ok(illustratedTerms.has(key), key);
 for (const leaf of run("[...grammarLeaves.values()]")) {
   assert.ok(new Set(leaf.tasks.map(task => task.prompt)).size >= 8, leaf.caption.de);
   assert.ok(leaf.tasks.every(task => task.lesson?.rule && task.lesson.example), leaf.caption.de);
