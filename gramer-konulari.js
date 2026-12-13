@@ -700,6 +700,31 @@ const legacyGrammarTopics = new Map();
 const contrastTopics = [];
 const contrastsBySource = new Map();
 
+function buildConnectorSequence(topic, stages) {
+  // Keep the former cards addressable by existing review and backup records.
+  topic.legacyTasks = topic.tasks;
+  topic.tasks = [];
+  topic.fixedOrder = true;
+  const labels = connectorPairs.map(([first, second]) => first + " … " + second);
+  const parts = connectorPairs.flatMap(([first, second]) => [first, second]).sort();
+  const names = ["Çifti seç", "Parçaları sırayla seç", "İki parçayı yaz"];
+  stages.forEach((stage, level) => {
+    stage.forEach(([sentence, detail], i) => {
+      const answers = [...sentence.matchAll(/\[([^\]]+)\]/gu)].map(match => match[1].toLowerCase());
+      const pair = connectorPairs.findIndex(([first, second]) => first === answers[0] && second === answers[1]);
+      const fields = level === 0 ? [field("Cümleyi tamamlayan bağlaç çifti", labels[pair])] :
+        answers.map((answer, j) => field((j + 1) + ". parça", answer));
+      const task = {topic:topic.title, detail, prompt:sentence.replace(/\[[^\]]+\]/gu, "___"), fields,
+        phaseLabel:(level + 1) + ". aşama · " + names[level] + " · " + (i + 1) + " / " + stage.length,
+        explanation:sentence.replace(/[\[\]]/gu, "") + " — " + connectorPairs[pair][2]};
+      if (level === 0) task.options = labels;
+      if (level === 1) task.partBank = parts;
+      if (level === 2) task.detail += " Bu ünitedeki altı bağlaç çiftinden uygun olanın iki parçasını yaz.";
+      addCourseTask(topic, task, "konnektor-" + (level + 1) + "-" + courseId(sentence));
+    });
+  });
+}
+
 function buildContrastTopics() {
   for (const set of communicationContrasts) {
     const mixed = courseTopics.get("Redemittel-" + set.chapter + "-karma-" + set.key);
@@ -739,6 +764,7 @@ function buildContrastTopics() {
       task.explanation = reason;
       task.hint = reason;
     }
+    if (set.stages) buildConnectorSequence(topic, set.stages);
   }
 }
 

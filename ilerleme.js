@@ -208,7 +208,7 @@ function openScopedTopic(topic, difficult, phraseRecall = false) {
       location.replace("#" + pathTo("konu", {id:topic.id}));
       return;
     }
-    module = {route, title, tasks, scoped:true, shuffle:topic.contrast};
+    module = {route, title, tasks, scoped:true, shuffle:topic.contrast && !topic.fixedOrder};
     if(topic.caption)module.caption = difficult ? { ...topic.caption, tr: topic.caption.tr+" · Tekrar" } : topic.caption;
     scopedSets.set(route,module);
   }

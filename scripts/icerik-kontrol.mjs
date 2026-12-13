@@ -60,9 +60,40 @@ for (const family of run("grammarFamilies")) assert.ok(coverage.has(family.sourc
 for (const set of comparisonSets) {
   const topic = run("studyTopic(" + JSON.stringify("Grammatik-" + set.chapter + "-karma-" + set.key) + ")");
   assert.ok(topic?.contrast && topic.tasks.length >= 8, set.key);
-  assert.equal(new Set(topic.tasks.map(t => t.prompt)).size, set.items.length, set.key);
+  const original = topic.legacyTasks || topic.tasks;
+  assert.equal(new Set(original.map(t => t.prompt)).size, set.items.length, set.key);
+  if (set.stages) {
+    assert.equal(set.stages.length, 3);
+    assert.ok(topic.fixedOrder);
+    assert.equal(topic.tasks.length, 45);
+    assert.equal(new Set(topic.tasks.map(t=>t.prompt)).size, 45);
+    const pairs = Array.from(run("connectorPairs"), ([a,b])=>a+" … "+b);
+    for (const [level, stage] of set.stages.entries()) {
+      assert.equal(stage.length, 15);
+      const used = new Set();
+      for (const [index, [line]] of stage.entries()) {
+        const task = topic.tasks[level*15 + index];
+        const answers = [...line.matchAll(/\[([^\]]+)\]/gu)].map(m=>m[1].toLowerCase());
+        assert.equal(answers.length, 2);
+        const pair = answers.join(" … ");
+        assert.ok(pairs.includes(pair));
+        used.add(pair);
+        assert.equal(task.prompt, line.replace(/\[[^\]]+\]/gu, "___"));
+        if (!level) {
+          assert.deepEqual([...task.options], pairs);
+          assert.equal(task.fields[0].answers[0], pair);
+        } else {
+          assert.deepEqual(Array.from(task.fields, f=>f.answers[0]), answers);
+          assert.equal(task.partBank?.length || 0, level===1 ? 12 : 0);
+          if(level===1)assert.ok(answers.every(a=>task.partBank.includes(a)));
+          assert.ok(!task.options);
+        }
+      }
+      assert.equal(used.size, 6);
+    }
+  }
   for (const [index, [line, reason, options]] of set.items.entries()) {
-    const task = topic.tasks[index];
+    const task = original[index];
     assert.equal((line.match(/\[[^\]]+\]/gu) || []).length, 1, line);
     assert.ok(reason && task.explanation === reason && !task.lesson && !task.detail, task.id);
     assert.equal(run("grammarTopicByTask.get(" + JSON.stringify(task.id) + ").id"), topic.id);

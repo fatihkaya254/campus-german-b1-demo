@@ -49,7 +49,7 @@ function validEntry(key,v) {
   if(key.startsWith("syntax:")){
     const topic=studyTopic(key.slice(7));
     return !!topic && (v===null || objectValue(v) && courseTasks.has(v.source) &&
-      topic.tasks.some(t=>t.id===v.target) && Number.isInteger(v.due));
+      (topic.tasks.some(t=>t.id===v.target) || topic.legacyTasks?.some(t=>t.id===v.target)) && Number.isInteger(v.due));
   }
   if(key==="batch")return objectValue(v)&&Number.isInteger(v.day)&&strings(v.ids)&&strings(v.completed)&&v.ids.length<=10;
   if(key.startsWith("topic:")) return typeof v==="string";

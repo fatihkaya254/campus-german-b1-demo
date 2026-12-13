@@ -1,5 +1,70 @@
 "use strict";
 
+// Kapitel 8. Each line contains its context and the two answers in sentence order.
+const connectorPairs = [
+  ["sowohl", "als auch", "İki öge eşit ağırlıkla sıralanıyor."],
+  ["entweder", "oder", "Burada iki seçenekten yalnız biri geçerli."],
+  ["weder", "noch", "İki olasılık da dışlanıyor."],
+  ["nicht nur", "sondern auch", "İkinci bilgi, ilkine özellikle vurgulanarak ekleniyor."],
+  ["zwar", "aber", "İlk bilgi kabul ediliyor, ikinci bölüm bu bilgiden doğan beklentiyi sınırlıyor."],
+  ["einerseits", "andererseits", "İki bakış açısı tartılıyor. Her iki bölümde de çekimli fiil bağlayıcının hemen ardından geliyor."]
+];
+const connectorStages = [
+  [
+    ["An diesem Automaten kann man [weder] mit Münzen [noch] mit Karte bezahlen.", "İki ödeme yöntemi de arızalı."],
+    ["Die Führung gibt es [sowohl] auf Deutsch [als auch] auf Türkisch.", "İki dili eşit biçimde, birini özellikle vurgulamadan say."],
+    ["Der Aufstieg ist [zwar] lang, [aber] nicht besonders anstrengend.", "Yokuşun uzunluğunu kabul et, ardından şaşırtıcı kolaylığı vurgula."],
+    ["Du kannst [entweder] den Fotokurs [oder] den Zeichenkurs besuchen.", "Aynı saatte başlayan iki atölyeden yalnızca birine kayıt yapılabilir."],
+    ["Der Preis umfasst [nicht nur] das Frühstück, [sondern auch] das Abendessen.", "Kahvaltının dahil olduğunu biliyordun. Akşam yemeğinin de dahil olması sürpriz."],
+    ["[Einerseits] spare ich dort Miete, [andererseits] brauche ich länger zur Arbeit.", "Taşınma kararını iki açıdan tart. Bir yanda tasarruf, diğer yanda artan yol süresi var."],
+    ["Heute ist der Zugang [sowohl] durch den Haupteingang [als auch] durch den Hof möglich.", "İki girişin de açık olduğunu eşit ağırlıkla bildir."],
+    ["Die Halle öffnet [weder] am Samstag [noch] am Sonntag.", "Spor salonu iki tatil gününde de kapalı."],
+    ["Du bekommst [entweder] einen Becher [oder] eine Stofftasche.", "Kasadan tek bir hediye seçebilirsin."],
+    ["Nora hat [nicht nur] Konzerte gegeben, [sondern auch] Liedtexte geschrieben.", "Nora’nın konser verdiğini biliyorsun. Şarkı sözü de yazdığını özellikle ekle."],
+    ["Das Fenster ist [zwar] klein, [aber] es lässt viel Licht herein.", "Pencerenin küçük olduğunu kabul et. Buna rağmen içeri çok ışık giriyor."],
+    ["[Einerseits] sinken meine Fahrtkosten, [andererseits] fehlt mir der Kontakt zum Team.", "Evden çalışmanın iki yönünü tart. Yol masrafı azalıyor, iş arkadaşlarınla temasın da azalıyor."],
+    ["Die Suppe darf [weder] Milch [noch] Eier enthalten.", "Mina iki malzemeye de alerjik. Yemekte ikisi de bulunmamalı."],
+    ["Das Ticket gilt [entweder] für Bonn [oder] für Köln.", "Bir biletle iki şehirden yalnız birine gidebilirsin."],
+    ["Für die Anmeldung brauchen wir [sowohl] Ihren Ausweis [als auch] Ihre Unterschrift.", "Listeye iki belgeyi de eşit ağırlıkla ekle."],
+  ],
+  [
+    ["Sie können das Paket [entweder] abholen [oder] nach Hause liefern lassen.", "Tek bir teslimat şekli seçilecek."],
+    ["[Einerseits] habe ich mehr Zeit, [andererseits] verdiene ich weniger.", "Yarı zamanlı çalışmanın iki yönünü tart. Daha çok zamanın, daha az gelirin var."],
+    ["Mein Bruder hat [nicht nur] den Reifen gewechselt, [sondern auch] die Bremse repariert.", "Kardeşinin lastiği değiştirmesini bekliyordun. Freni de onardığını özellikle ekle."],
+    ["Im Moment funktioniert [weder] die Kamera [noch] das Mikrofon.", "İki cihazın da pili boş."],
+    ["Das Essen riecht [zwar] gut, [aber] es schmeckt zu salzig.", "Yemeğin güzel koktuğunu kabul et, tadındaki sorunu öne çıkar."],
+    ["Das Angebot gilt [sowohl] für Kinder [als auch] für Erwachsene.", "İki yaş grubunun da aynı şekilde yararlanabildiğini bildir."],
+    ["Wir sahen [nicht nur] die Gemälde, [sondern auch] die Originalskizzen.", "Müzede resimleri görmeyi bekliyorduk. Özgün eskizleri de gördüğümüzü vurgula."],
+    ["Ihr Termin ist [entweder] um neun [oder] um elf Uhr möglich.", "Muayene için iki saatten yalnız birini ayırtabilirsin."],
+    ["[Einerseits] genieße ich die Ruhe, [andererseits] stören mich die langen Wartezeiten an der Haltestelle.", "Köyde yaşamanın iki yönünü değerlendir. Sessizliği seviyorsun, otobüslerin seyrekliği seni zorluyor."],
+    ["Für diese Suppe braucht man [sowohl] Pfeffer [als auch] Salz.", "Tarif için iki baharatın da gerektiğini eşit ağırlıkla anlat."],
+    ["Die Tasche ist [zwar] alt, [aber] immer noch stabil.", "Çantanın eskiliğini kabul et, hâlâ sağlam olduğunu vurgula."],
+    ["Zur Feier kommt [weder] mein Bruder [noch] meine Schwester.", "İki kişi de daveti reddetti."],
+    ["Das Hotel hat den Koffer [nicht nur] aufbewahrt, [sondern auch] kostenlos zum Bahnhof gebracht.", "Otelin bavulu saklamasını bekledin. Ücretsiz olarak istasyona götürmesi ek bir hizmetti."],
+    ["Eine Anmeldung ist [sowohl] online [als auch] vor Ort möglich.", "İki kayıt kanalını tarafsızca say. İkisi de açık."],
+    ["Mit dem Pass kannst du [entweder] eislaufen [oder] schwimmen gehen.", "Bir günlük geçiş kartıyla iki etkinlikten yalnız biri seçilebilir."],
+  ],
+  [
+    ["Das Fahrrad ist [zwar] schwer, [aber] es lässt sich leicht fahren.", "Bisikletin ağır olduğunu kabul et. Buna rağmen kolay sürülüyor."],
+    ["Auf dem Tisch liegt [weder] ein Stift [noch] ein Blatt Papier.", "Masada iki eşya da eksik."],
+    ["[Einerseits] interessieren mich die Aufgaben, [andererseits] stört mich die Wochenendarbeit.", "Yeni işi iki yönden değerlendir. Görevler ilginç, ama hafta sonu çalışmak seni düşündürüyor."],
+    ["Die Ärztin spricht [nicht nur] Deutsch, [sondern auch] Türkisch.", "Doktorun Almanca konuştuğu biliniyor. Türkçe de konuştuğunu özellikle ekle."],
+    ["Du läufst [entweder] fünf [oder] zehn Kilometer.", "Yarışmacı tek bir mesafe seçmek zorunda."],
+    ["Mir gefallen [sowohl] die Texte [als auch] die Fotos.", "İki bölümü de aynı ölçüde sevdiğini bildir."],
+    ["Der Hinweis ist [weder] auf Deutsch [noch] auf Englisch lesbar.", "Yağmur iki dildeki metni de silmiş. Duyurunun okunamadığını anlat."],
+    ["Das Zimmer liegt [zwar] zentral, [aber] es ist sehr laut.", "İlana göre oda merkezi. Bunu kabul et, ardından çok gürültülü olduğunu söyle."],
+    ["Die Führerin kennt [nicht nur] den Weg, [sondern auch] die Geschichte des Ortes.", "Rehberin rotayı bildiği zaten açık. Yöre tarihini de bildiğini vurgula."],
+    ["[Einerseits] sinken meine festen Kosten, [andererseits] muss ich jede Fahrt im Voraus buchen.", "Araba paylaşımını iki yönden tart. Sabit giderin azalıyor, aracı önceden ayırtman gerekiyor."],
+    ["An der Schulung nehmen [sowohl] die Frühschicht [als auch] die Spätschicht teil.", "Her iki vardiyanın da aynı eğitime katıldığını tarafsızca bildir."],
+    ["Sie nimmt [entweder] den Zug nach Kiel [oder] den Zug nach Lübeck.", "İki tren aynı anda kalkıyor. Yolcunun yalnız birine binmesi mümkün."],
+    ["Die Lehrerin hat die Nachricht [nicht nur] gelesen, [sondern auch] noch am selben Tag beantwortet.", "Öğretmenin mesajı okuduğunu zaten biliyorsun. Aynı gün cevap vermesini ek bir çaba olarak vurgula."],
+    ["Der Mantel ist [zwar] teuer, [aber] er hält sehr warm.", "Montun fiyatının yüksek olduğunu kabul et. Ardından ne kadar sıcak tuttuğunu vurgula."],
+    ["[Einerseits] bringt das Fest Kunden in die Läden, [andererseits] steigt der Lärm im Viertel.", "Festivalin iki farklı etkisini tart. Dükkânlara müşteri getiriyor, mahallede gürültüyü artırıyor."],
+  ],
+];
+
+
+
 const contrastLate = [
   {
     key: "zeitbeziehungen", chapter: 7,
@@ -75,8 +140,8 @@ const contrastLate = [
   },
   {
     key: "gruende-optionen", chapter: 8,
-    de: "Zweiteilige Konnektoren im Vergleich", tr: "İki bilginin ekleme, alternatif, sınırlama veya çift olumsuzluk ilişkisini seç.",
-    families: ["Grammatik-8-zbywly"],
+    de: "Zweiteilige Konnektoren im Vergleich", tr: "Önce çifti seç, sonra iki parçayı ayrı seç ve son olarak kendin yaz.",
+    families: ["Grammatik-8-zbywly"], stages: connectorStages,
     items: [
       ["Die Fahrradwerkstatt und die Tischlerei machen heute Betriebsferien. Heute kann man [weder in der Fahrradwerkstatt noch in der Tischlerei] arbeiten.", "İki işyeri de tatilde. Weder … noch iki yerde de çalışılamadığını anlatır.", ["weder in der Fahrradwerkstatt noch in der Tischlerei", "entweder in der Fahrradwerkstatt oder in der Tischlerei", "sowohl in der Fahrradwerkstatt als auch in der Tischlerei"], "ayrim-gruende-optionen-e1s4pq"],
       ["Mia und Tom möchten in den Kurs. Beide erfüllen die Bedingungen, aber es ist nur ein Platz frei. Wer kann noch teilnehmen? [Entweder Mia oder Tom].", "Her iki aday da uygun, fakat tek kişilik yer var. Entweder … oder yalnız birinin katılabileceğini belirtir.", ["Sowohl Mia als auch Tom", "Entweder Mia oder Tom", "Weder Mia noch Tom"], "ayrim-gruende-optionen-e4axbv"],

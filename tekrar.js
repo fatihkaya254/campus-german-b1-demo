@@ -116,7 +116,7 @@ function indexGrammarReviews() {
   const topics = [...grammarLeaves.values(), ...[...courseTopics.values()].filter(topic =>
     topic.group === "Grammatik" && (topic.chapter || topic.title === identityTitle) && !grammarFamilies.some(family => family.source === topic.id))];
   for (const topic of topics) {
-    for (const task of topic.tasks) grammarTopicByTask.set(task.id, topic);
+    for (const task of [...topic.tasks, ...(topic.legacyTasks || [])]) grammarTopicByTask.set(task.id, topic);
   }
   const leavesByKey = new Map(grammarFamilies.flatMap(family =>
     family.leaves.map((leaf, index) => [leaf.key, family.topics[index]])));
@@ -176,7 +176,7 @@ function dueGrammarReviews(day) {
 function dailyGrammarCard(id) {
   const [, topicId, taskId] = id.split("/");
   const topic = studyTopic(topicId);
-  const task = topic?.tasks.find(t => t.id === taskId && t.fields);
+  const task = topic?.tasks.find(t => t.id === taskId && t.fields) || topic?.legacyTasks?.find(t => t.id === taskId && t.fields);
   if (!task) return;
   return {...task, syntaxTopic: topicId, fields: task.fields.map(part => ({...part, reviewId: id}))};
 }

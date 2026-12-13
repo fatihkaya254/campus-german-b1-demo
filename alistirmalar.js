@@ -114,7 +114,7 @@ function renderExercise() {
   get("task-detail").lang = "tr";
   get("task-next").textContent = index === order.length - 1 ? "Set özetini gör" : "Sonraki →";
   get("task-number").textContent = summary ? "" : "Görev " + (index + 1) + " / " + order.length;
-  get("task-context").textContent = task?.chapter ? "Kapitel " + task.chapter : "";
+  get("task-context").textContent = task?.phaseLabel || (task?.chapter ? "Kapitel " + task.chapter : "");
   if (summary) {
     renderSetResult();
     return;
@@ -178,6 +178,7 @@ function answerChoices(task, state, i, onEdit) {
 function renderClosedTask(task, state) {
   const inputs = [];
   const solutions = [];
+  const gapMarkers = [];
   const response = get("task-response");
   response.className = "exercise-fields";
   if (task.fields.length > 1 && task.prompt.includes("___")) {
@@ -192,6 +193,7 @@ function renderClosedTask(task, state) {
         marker.lang = "tr";
         marker.setAttribute("aria-label", i + ". boşluğa git");
         marker.addEventListener("click", () => focusField(inputs[i - 1]));
+        gapMarkers.push(marker);
         prompt.append(marker);
       }
       prompt.append(part);
@@ -200,6 +202,11 @@ function renderClosedTask(task, state) {
   function focusField(input) {
     const target = input.querySelector("input:checked") || input.querySelector("input") || input;
     target.focus();
+  }
+  let selectedGap = 0;
+  function selectGap(i) {
+    selectedGap = i;
+    for (const [j, input] of inputs.entries()) input.setAttribute("aria-pressed", String(j === i));
   }
   function editField(i, value) {
     state.values[i] = value;
@@ -221,6 +228,7 @@ function renderClosedTask(task, state) {
     if (task.explanation && (complete || state.reveal) && !parts.includes(task.explanation)) parts.push(task.explanation);
     const message = parts.join(" ");
     if (feedback.textContent !== message) feedback.textContent = message;
+    if (task.partBank) response.querySelector(".connector-bank").disabled = complete;
     check.hidden = complete;
     retry.hidden = !complete || activeModule.daily || activeModule.sequential;
     if (activeModule.sequential) get("task-next").disabled = !complete;
@@ -232,8 +240,12 @@ function renderClosedTask(task, state) {
     for (const [i, input] of inputs.entries()) {
       const mark = state.marks[i];
       input.dataset.mark = mark;
+      if (task.partBank && gapMarkers[i]) {
+        gapMarkers[i].textContent = state.values[i] || String(i + 1);
+        gapMarkers[i].setAttribute("aria-label", (i + 1) + ". boşluk · " + (state.values[i] || "Seç"));
+      }
       const locked = mark === "correct";
-      if (task.options) {
+      if (task.options || task.partBank) {
         input.disabled = locked;
       } else {
         input.readOnly = locked;
@@ -252,6 +264,9 @@ function renderClosedTask(task, state) {
     let input;
     if (task.options) {
       input = answerChoices(task, state, i, editField);
+    } else if (task.partBank) {
+      input = exerciseButton(part.label + " · " + (state.values[i] || "Seç"), () => selectGap(i));
+      input.addEventListener("focus", () => selectGap(i));
     } else {
       const label = el("label", part.label);
       input = el(task.multiline ? "textarea" : "input");
@@ -278,6 +293,23 @@ function renderClosedTask(task, state) {
     solutions.push(answer);
     group.append(input, answer);
     response.append(group);
+  }
+  if (task.partBank) {
+    const bank = el("fieldset", undefined, "connector-bank");
+    bank.append(el("legend", "Önce birinci, sonra ikinci parçayı seç"));
+    for (const part of task.partBank) {
+      const choice = exerciseButton(part, () => {
+        if (state.marks[selectedGap] === "correct") return;
+        const i = selectedGap;
+        inputs[i].textContent = task.fields[i].label + " · " + part;
+        editField(i, part);
+        if (!state.values[1 - i] || (i === 0 && state.marks[1] !== "correct")) selectGap(1 - i);
+      });
+      choice.lang = "de";
+      bank.append(choice);
+    }
+    response.append(bank);
+    selectGap(state.marks[0] === "correct" || (state.values[0] && !state.values[1]) ? 1 : 0);
   }
   const check = exerciseButton("Kontrol et", () => {
     if (activeModule.daily && dailySession.day !== studyDay()) {
